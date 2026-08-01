@@ -24,7 +24,7 @@
                             option-value="id" :options="users" :multiple="true" :page-size="100" clearable
                             search-placeholder="请输入机构名称或用户名称进行筛选">
                             <template #default="{ option }">
-                                {{ option.name }} - {{ option.orgName }}
+                                {{ option.name }} - {{ option.loginName }} - {{ option.orgName }}
                             </template>
                         </xmks-select>
                     </el-form-item>

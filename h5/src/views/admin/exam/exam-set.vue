@@ -208,7 +208,7 @@
                                 :multiple="true" clearable :page-size="100" :disabled-values="disabledOrgIds"
                                 search-placeholder="请输入机构名称进行筛选" placeholder="请输入机构名称进行筛选">
                                 <template #default="{ option }">
-                                    {{ option.name }} - {{ option.orgName }} {{ disabledOrgIds.includes(option.id) ?
+                                    {{ option.name }} - {{ option.loginName }} - {{ option.orgName }} {{ disabledOrgIds.includes(option.id) ?
                                         '（不可选）' : '' }}
                                 </template>
                             </xmks-select>
@@ -220,7 +220,7 @@
                                 :disabled-values="disabledUserIds" search-placeholder="请输入机构名称或用户名称进行筛选"
                                 placeholder="请输入机构名称或用户名称进行筛选">
                                 <template #default="{ option }">
-                                    {{ option.name }} - {{ option.orgName }} {{ disabledUserIds.includes(option.id) ?
+                                    {{ option.name }} - {{ option.loginName }} - {{ option.orgName }} {{ disabledUserIds.includes(option.id) ?
                                         '（不可选）' : '' }}
 
                                 </template>
@@ -243,7 +243,7 @@
                                 option-value="id" :options="markUsers" :multiple="true" clearable
                                 search-placeholder="请输入用户名称进行筛选">
                                 <template #default="{ option }">
-                                    {{ option.name }}
+                                    {{ option.name }} - {{ option.loginName }} - {{ option.orgName }}
                                 </template>
                             </xmks-select>
                         </el-form-item>
