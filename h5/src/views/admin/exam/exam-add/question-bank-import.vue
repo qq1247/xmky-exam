@@ -61,7 +61,7 @@
                 <div class="question-list__main">
                     <el-scrollbar height="calc(100vh - 475px)">
                         <el-empty v-if="listpage.list.length === 0" description="暂无数据" class="question-list__empty" />
-                        <xmks-question v-else v-for="question in listpage.list" :key="question.id" :type="question.type"
+                        <xmks-question v-else v-for="(question, index) in listpage.list" :key="question.id" :type="question.type"
                             :title="question.title" :img-ids="question.imgFileIds" :video-id="question.videoFileId"
                             :options="question.options" :answers="question.answers" :markType="question.markType"
                             :score="question.score" :scores="question.scores" :analysis="question.analysis"
@@ -73,7 +73,7 @@
                                 icon: 'icon-daoru',
                                 event: () => questionAdd(question)
                             }]">
-                            <template #title-pre>{{ question.id }}、</template>
+                            <template #title-pre>{{ ((listpage.curPage - 1) * listpage.pageSize) + index + 1 }}、</template>
                         </xmks-question>
                     </el-scrollbar>
                 </div>
