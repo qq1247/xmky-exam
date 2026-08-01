@@ -42,7 +42,7 @@
                                             class="login-win__switch‌-btn">用户注册</span>
                                         <span @click="loginType = 2" class="login-win__switch‌-btn">临时登录</span>
                                     </div>
-                                    <el-button type="primary" class="login-win__login-btn" @click="login">登录</el-button>
+                                    <el-button type="primary" class="login-win__login-btn" :loading="btnLoading" @click="login">登录</el-button>
                                 </div>
                             </el-form-item>
                         </el-form>
@@ -71,7 +71,7 @@
                                             class="login-win__switch‌-btn">用户注册</span>
                                         <span @click="loginType = 1" class="login-win__switch‌-btn">账号登录</span>
                                     </div>
-                                    <el-button type="primary" class="login-win__login-btn"
+                                    <el-button type="primary" class="login-win__login-btn" :loading="btnLoading"
                                         @click="tempIn">登录</el-button>
                                 </div>
                             </el-form-item>
@@ -116,7 +116,7 @@
                                             class="login-win__switch‌-btn">用户注册</span>
                                         <span @click="loginType = 1" class="login-win__switch‌-btn">账号登录</span>
                                     </div>
-                                    <el-button type="primary" class="login-win__login-btn"
+                                    <el-button type="primary" class="login-win__login-btn" :loading="btnLoading"
                                         @click="userRegist">注册</el-button>
                                 </div>
                             </el-form-item>
@@ -209,9 +209,11 @@ const userRegistFormRules = reactive<FormRules>({// 表单规则
 })
 
 const loginType = ref(1)// 登录类型（1：账号登录；2：临时匿名登录）
+const btnLoading = ref(false)// 按钮加载状态，防止重复点击
 
 const keyDown = (e: KeyboardEvent) => {// 回车登录
     if (e.key === 'Enter') {
+        if (btnLoading.value) return
         if (loginType.value === 1) {
             login()
         } else {
@@ -249,135 +251,150 @@ async function init() {
 
 // 登录
 async function login() {
+    if (btnLoading.value) return
     // 数据校验
     try {
         await formRef.value?.validate()
     } catch (e) {
         return
     }
+    btnLoading.value = true
+    try {
+        const { data: { code: _code, data: _encrypt } } = await loginEncrypt({ loginName: form.loginName })
+        if (_code !== 200) {
+            return
+        }
+        const encrypt = new JSEncrypt();
+        encrypt.setPublicKey(_encrypt.publicKey);
+        const encryptedPwd = encrypt.encrypt(`${_encrypt.nonce}\n${form.pwd}`);
+        if (!encryptedPwd) {
+            ElMessage.warning('生成秘钥失败')
+            return
+        }
 
-    const { data: { code: _code, data: _encrypt } } = await loginEncrypt({ loginName: form.loginName })
-    if (_code !== 200) {
-        return
+        // 登录
+        const { data: { code, data } } = await loginIn({
+            loginName: form.loginName,
+            pwd: encryptedPwd
+        })
+        if (code !== 200) {
+            return
+        }
+
+        // 令牌缓存
+        userStore.id = data.userId
+        userStore.name = data.userName
+        userStore.role = data.role
+        userStore.accessToken = data.accessToken
+        userStore.refreshToken = data.refreshToken
+        userStore.avatarFileId = data.avatarFileId
+
+        // 字典缓存
+        const { data: { data: dictData } } = await dictIndexList({})
+        dictStore.dicts = dictData
+
+        // 跳转到首页
+        router.push("/home")
+    } finally {
+        btnLoading.value = false
     }
-    const encrypt = new JSEncrypt();
-    encrypt.setPublicKey(_encrypt.publicKey);
-    const encryptedPwd = encrypt.encrypt(`${_encrypt.nonce}\n${form.pwd}`);
-    if (!encryptedPwd) {
-        ElMessage.warning('生成秘钥失败')
-        return
-    }
-
-    // 登录
-    const { data: { code, data } } = await loginIn({
-        loginName: form.loginName,
-        pwd: encryptedPwd
-    })
-    if (code !== 200) {
-        return
-    }
-
-    // 令牌缓存
-    userStore.id = data.userId
-    userStore.name = data.userName
-    userStore.role = data.role
-    userStore.accessToken = data.accessToken
-    userStore.refreshToken = data.refreshToken
-    userStore.avatarFileId = data.avatarFileId
-
-    // 字典缓存
-    const { data: { data: dictData } } = await dictIndexList({})
-    dictStore.dicts = dictData
-
-    // 跳转到首页
-    router.push("/home")
 }
 
 
 // 临时登录
 async function tempIn() {
+    if (btnLoading.value) return
     // 数据校验
     try {
         await anonFormRef.value?.validate()
     } catch (e) {
         return
     }
+    btnLoading.value = true
+    try {
+        const { data: { code, data: examData } } = await examExamGet({
+            name: anonForm.examName,
+        })
+        if (code !== 200) {
+            return
+        }
+        if (!examData.id) {
+            ElMessage.warning('未找到该考试，请重新输入')
+            return
+        }
+        if (examData.loginType === 1) {
+            ElMessage.warning('企业内部考试，请使用账号密码登录')
+            return
+        }
 
-    const { data: { code, data: examData } } = await examExamGet({
-        name: anonForm.examName,
-    })
-    if (code !== 200) {
-        return
-    }
-    if (!examData.id) {
-        ElMessage.warning('未找到该考试，请重新输入')
-        return
-    }
-    if (examData.loginType === 1) {
-        ElMessage.warning('企业内部考试，请使用账号密码登录')
-        return
-    }
+        const { data: { data: curTime } } = await loginSysTime({})
+        if (examData.startTime > curTime) {
+            ElMessage.warning('考试未开始')
+            return
+        }
+        if (examData.endTime < curTime) {
+            ElMessage.warning('考试已结束')
+            return
+        }
 
-    const { data: { data: curTime } } = await loginSysTime({})
-    if (examData.startTime > curTime) {
-        ElMessage.warning('考试未开始')
-        return
+        // 登录
+        const { data: { code: code1, data: userData } } = await loginTempIn({
+            name: anonForm.userName
+        })
+        if (code1 !== 200) {
+            return
+        }
+
+        // 令牌缓存
+        userStore.id = userData.userId
+        userStore.name = userData.userName
+        userStore.role = userData.role
+        userStore.accessToken = userData.accessToken
+        userStore.refreshToken = userData.refreshToken
+
+        // 字典缓存
+        const { data: { data: dict } } = await dictIndexList({})
+        dictStore.dicts = dict
+
+        // 生成试卷
+        const { data: { code: myExamCode } } = await myExamGeneratePaper({ examId: examData.id });
+        if (myExamCode !== 200) {
+            return;
+        }
+
+        // 进入试卷页面
+        router.push(`/my-exam/read/${examData.id}`)
+    } finally {
+        btnLoading.value = false
     }
-    if (examData.endTime < curTime) {
-        ElMessage.warning('考试已结束')
-        return
-    }
-
-    // 登录
-    const { data: { code: code1, data: userData } } = await loginTempIn({
-        name: anonForm.userName
-    })
-    if (code1 !== 200) {
-        return
-    }
-
-    // 令牌缓存
-    userStore.id = userData.userId
-    userStore.name = userData.userName
-    userStore.role = userData.role
-    userStore.accessToken = userData.accessToken
-    userStore.refreshToken = userData.refreshToken
-
-    // 字典缓存
-    const { data: { data: dict } } = await dictIndexList({})
-    dictStore.dicts = dict
-
-    // 生成试卷
-    const { data: { code: myExamCode } } = await myExamGeneratePaper({ examId: examData.id });
-    if (myExamCode !== 200) {
-        return;
-    }
-
-    // 进入试卷页面
-    router.push(`/my-exam/read/${examData.id}`)
 }
 
 // 用户注册
 async function userRegist() {
+    if (btnLoading.value) return
     // 数据校验
     try {
         await userRegistFormRef.value?.validate()
     } catch (e) {
         return
     }
+    btnLoading.value = true
+    try {
+        const { data: { code } } = await loginUserRegist({
+            ...userRegistForm
+        })
+        if (code !== 200) {
+            return
+        }
+        ElMessage.success('注册成功，请等待管理员审核')
 
-    const { data: { code } } = await loginUserRegist({
-        ...userRegistForm
-    })
-    if (code !== 200) {
-        return
+        userRegistForm.loginName = '' // 成功后清空，防止多次误点
+        userRegistForm.name = ''
+        userRegistForm.orgCode = ''
+        userRegistForm.pwd = ''
+    } finally {
+        btnLoading.value = false
     }
-    ElMessage.success('注册成功，请等待管理员审核')
-
-    userRegistForm.loginName = '' // 成功后清空，防止多次误点
-    userRegistForm.name = ''
-    userRegistForm.orgCode = ''
-    userRegistForm.pwd = ''
 }
 
 </script>

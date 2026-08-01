@@ -36,7 +36,7 @@
 							<text v-if="parmStore.userRegist === 1" @click="loginType = 3" class="login-main__switc-btn">用户注册</text>
 							<text @click="loginType = 2" class="login-main__switc-btn">临时登录</text>
 						</view>
-						<button class="login-main__login" type="primary" @click="login">登录</button>
+						<button class="login-main__login" type="primary" :loading="btnLoading" :disabled="btnLoading" @click="login">登录</button>
 					</view>
 				</uni-forms-item>
 			</uni-forms>
@@ -67,7 +67,7 @@
 							<text v-if="parmStore.userRegist === 1" @click="loginType = 3" class="login-main__switc-btn">用户注册</text>
 							<text @click="loginType = 1" class="login-main__switc-btn">账号登录</text>
 						</view>
-						<button class="login-main__login" type="primary" @click="tempIn">登录</button>
+						<button class="login-main__login" type="primary" :loading="btnLoading" :disabled="btnLoading" @click="tempIn">登录</button>
 					</view>
 				</uni-forms-item>
 			</uni-forms>
@@ -119,7 +119,7 @@
 							<text v-if="parmStore.userRegist === 1" @click="loginType = 3" class="login-main__switc-btn">用户注册</text>
 							<text @click="loginType = 1" class="login-main__switc-btn">账号登录</text>
 						</view>
-						<button class="login-main__login" type="primary" @click="userRegist">注册</button>
+						<button class="login-main__login" type="primary" :loading="btnLoading" :disabled="btnLoading" @click="userRegist">注册</button>
 					</view>
 				</uni-forms-item>
 			</uni-forms>
@@ -241,6 +241,7 @@ const userRegistFormRules = {
 };
 
 const loginType = ref(1); // 登录类型（1：账号登录；2：匿名登录）
+const btnLoading = ref(false); // 按钮加载状态，防止重复点击
 
 /************************组件生命周期相关*********************/
 onLoad(async (option) => {
@@ -257,6 +258,7 @@ onLoad(async (option) => {
 /************************事件相关*****************************/
 // 登录
 async function login() {
+	if (btnLoading.value) return;
 	// 数据校验
 	let validate = await formRef.value
 		.validate()
@@ -265,67 +267,72 @@ async function login() {
 	if (!validate) {
 		return;
 	}
-
-	const { code: _code, data: _encrypt } = await loginEncrypt({ loginName: form.loginName });
-	if (_code !== 200) {
-		return;
-	}
-
-	let encryptedPwd = null;
+	btnLoading.value = true;
 	try {
-		// #ifdef H5
-		const base64Key = _encrypt.publicKey;
-		const lines = base64Key.match(/.{1,64}/g) || [];
-		const pemKey = `-----BEGIN PUBLIC KEY-----\n${lines.join('\n')}\n-----END PUBLIC KEY-----`;
-		const publicKey = forge.pki.publicKeyFromPem(pemKey);
+		const { code: _code, data: _encrypt } = await loginEncrypt({ loginName: form.loginName });
+		if (_code !== 200) {
+			return;
+		}
 
-		const encryptedBytes = publicKey.encrypt(forge.util.encodeUtf8(`${_encrypt.nonce}\n${form.pwd}`), 'RSAES-PKCS1-V1_5');
-		encryptedPwd = forge.util.encode64(encryptedBytes);
-		// #endif
+		let encryptedPwd = null;
+		try {
+			// #ifdef H5
+			const base64Key = _encrypt.publicKey;
+			const lines = base64Key.match(/.{1,64}/g) || [];
+			const pemKey = `-----BEGIN PUBLIC KEY-----\n${lines.join('\n')}\n-----END PUBLIC KEY-----`;
+			const publicKey = forge.pki.publicKeyFromPem(pemKey);
 
-		// #ifdef MP-WEIXIN
-		const rsa = new WxmpRsa();
-		rsa.setPublicKey(_encrypt.publicKey);
-		encryptedPwd = rsa.encryptLong(`${_encrypt.nonce}\n${form.pwd}`);
-		// #endif
-	} catch (error) {
-		uni.showToast({ title: '生成秘钥失败', icon: 'error' });
-		return;
-	}
+			const encryptedBytes = publicKey.encrypt(forge.util.encodeUtf8(`${_encrypt.nonce}\n${form.pwd}`), 'RSAES-PKCS1-V1_5');
+			encryptedPwd = forge.util.encode64(encryptedBytes);
+			// #endif
 
-	// 用户登录
-	let { code, data } = await loginIn({
-		loginName: form.loginName,
-		pwd: encryptedPwd
-	});
-	if (code !== 200) {
-		return;
-	}
+			// #ifdef MP-WEIXIN
+			const rsa = new WxmpRsa();
+			rsa.setPublicKey(_encrypt.publicKey);
+			encryptedPwd = rsa.encryptLong(`${_encrypt.nonce}\n${form.pwd}`);
+			// #endif
+		} catch (error) {
+			uni.showToast({ title: '生成秘钥失败', icon: 'error' });
+			return;
+		}
 
-	// 用户信息保存
-	userStore.id = data.userId;
-	userStore.name = data.userName;
-	userStore.role = data.role;
-	userStore.accessToken = data.accessToken;
-	userStore.refreshToken = data.refreshToken;
-	userStore.avatarFileId = data.avatarFileId;
+		// 用户登录
+		let { code, data } = await loginIn({
+			loginName: form.loginName,
+			pwd: encryptedPwd
+		});
+		if (code !== 200) {
+			return;
+		}
 
-	// 数据字典保存
-	let { data: dicts } = await dictIndexList({});
-	dictStore.dicts = dicts;
+		// 用户信息保存
+		userStore.id = data.userId;
+		userStore.name = data.userName;
+		userStore.role = data.role;
+		userStore.accessToken = data.accessToken;
+		userStore.refreshToken = data.refreshToken;
+		userStore.avatarFileId = data.avatarFileId;
 
-	// 进入相关页面
-	if (userStore.isAdmin() || userStore.isSubAdmin()) {
-		uni.redirectTo({ url: '/pages/admin/question-bank/question-bank' });
-	} else if (userStore.role === 'EXAM_USER') {
-		uni.redirectTo({ url: '/pages/exam-user/home/home' });
-	} else if (userStore.role === 'MARK_USER') {
-		uni.redirectTo({ url: '/pages/mark-user/my-mark/my-mark' });
+		// 数据字典保存
+		let { data: dicts } = await dictIndexList({});
+		dictStore.dicts = dicts;
+
+		// 进入相关页面
+		if (userStore.isAdmin() || userStore.isSubAdmin()) {
+			uni.redirectTo({ url: '/pages/admin/question-bank/question-bank' });
+		} else if (userStore.role === 'EXAM_USER') {
+			uni.redirectTo({ url: '/pages/exam-user/home/home' });
+		} else if (userStore.role === 'MARK_USER') {
+			uni.redirectTo({ url: '/pages/mark-user/my-mark/my-mark' });
+		}
+	} finally {
+		btnLoading.value = false;
 	}
 }
 
 // 临时登录
 async function tempIn() {
+	if (btnLoading.value) return;
 	// 数据校验
 	let validate = await tempFormRef.value
 		.validate()
@@ -334,61 +341,66 @@ async function tempIn() {
 	if (!validate) {
 		return;
 	}
+	btnLoading.value = true;
+	try {
+		let { code: examCode, data: examData } = await examExamGet({
+			name: tempForm.examName
+		});
+		if (examCode !== 200) {
+			return;
+		}
+		if (!examData.id) {
+			uni.showModal({ content: '未找到该考试，请重新输入', icon: 'error' });
+			return;
+		}
+		if (examData.loginType === 1) {
+			uni.showModal({ content: '企业内部考试，请使用账号密码登录', icon: 'error' });
+			return;
+		}
 
-	let { code: examCode, data: examData } = await examExamGet({
-		name: tempForm.examName
-	});
-	if (examCode !== 200) {
-		return;
-	}
-	if (!examData.id) {
-		uni.showModal({ content: '未找到该考试，请重新输入', icon: 'error' });
-		return;
-	}
-	if (examData.loginType === 1) {
-		uni.showModal({ content: '企业内部考试，请使用账号密码登录', icon: 'error' });
-		return;
-	}
+		const { data: curTime } = await loginSysTime({});
+		if (examData.startTime > curTime) {
+			uni.showModal({ content: '考试未开始', icon: 'error' });
+			return;
+		}
+		if (examData.endTime < curTime) {
+			uni.showModal({ content: '考试已结束', icon: 'error' });
+			return;
+		}
 
-	const { data: curTime } = await loginSysTime({});
-	if (examData.startTime > curTime) {
-		uni.showModal({ content: '考试未开始', icon: 'error' });
-		return;
+		// 用户登录
+		let { code, data } = await loginTempIn({ name: tempForm.userName });
+		if (code !== 200) {
+			return;
+		}
+
+		// 用户信息缓存
+		userStore.id = data.userId;
+		userStore.name = data.userName;
+		userStore.role = data.role;
+		userStore.accessToken = data.accessToken;
+		userStore.refreshToken = data.refreshToken;
+
+		// 数据字典缓存
+		let { data: dicts } = await dictIndexList({});
+		dictStore.dicts = dicts;
+
+		// 生成试卷
+		const { code: myExamCode } = await myExamGeneratePaper({ examId: examData.id });
+		if (myExamCode !== 200) {
+			return;
+		}
+
+		// 进入试卷页面
+		uni.reLaunch({ url: `/pages/exam-user/my-exam/my-read?examId=${examData.id}` });
+	} finally {
+		btnLoading.value = false;
 	}
-	if (examData.endTime < curTime) {
-		uni.showModal({ content: '考试已结束', icon: 'error' });
-		return;
-	}
-
-	// 用户登录
-	let { code, data } = await loginTempIn({ name: tempForm.userName });
-	if (code !== 200) {
-		return;
-	}
-
-	// 用户信息缓存
-	userStore.id = data.userId;
-	userStore.name = data.userName;
-	userStore.role = data.role;
-	userStore.accessToken = data.accessToken;
-	userStore.refreshToken = data.refreshToken;
-
-	// 数据字典缓存
-	let { data: dicts } = await dictIndexList({});
-	dictStore.dicts = dicts;
-
-	// 生成试卷
-	const { code: myExamCode } = await myExamGeneratePaper({ examId: examData.id });
-	if (myExamCode !== 200) {
-		return;
-	}
-
-	// 进入试卷页面
-	uni.reLaunch({ url: `/pages/exam-user/my-exam/my-read?examId=${examData.id}` });
 }
 
-// 登录
+// 用户注册
 async function userRegist() {
+	if (btnLoading.value) return;
 	// 数据校验
 	let validate = await userRegistFormRef.value
 		.validate()
@@ -397,18 +409,22 @@ async function userRegist() {
 	if (!validate) {
 		return;
 	}
+	btnLoading.value = true;
+	try {
+		const { code } = await loginUserRegist({ ...userRegistForm });
+		if (code !== 200) {
+			return;
+		}
 
-	const { code } = await loginUserRegist({ ...userRegistForm });
-	if (code !== 200) {
-		return;
+		uni.showModal({ content: '注册成功，请等待管理员审核', icon: 'success' });
+
+		userRegistForm.loginName = ''; // 成功后清空，防止多次误点
+		userRegistForm.name = '';
+		userRegistForm.orgCode = '';
+		userRegistForm.pwd = '';
+	} finally {
+		btnLoading.value = false;
 	}
-
-	uni.showModal({ content: '注册成功，请等待管理员审核', icon: 'success' });
-
-	userRegistForm.loginName = ''; // 成功后清空，防止多次误点
-	userRegistForm.name = '';
-	userRegistForm.orgCode = '';
-	userRegistForm.pwd = '';
 }
 </script>
 <style lang="scss" scoped>
