@@ -41,6 +41,7 @@ onBeforeUnmount(() => {
     if (!props.debug) {
         stop()
         removeListener(handleDebug)
+        document.body.classList.remove('anti-cheat-no-select')
     }
 
     // if (!props.pageExit) {
@@ -159,9 +160,11 @@ watch(
                 handleDebug(isOpen)
             });
             launch();
+            document.body.classList.add('anti-cheat-no-select') // 禁止选中文字，从根源上限制复制
         } else {
             stop()
             removeListener(handleDebug)
+            document.body.classList.remove('anti-cheat-no-select')
         }
     },
     { immediate: true }
@@ -181,4 +184,16 @@ watch(
 );
 </script>
 
-<style scoped></style>
+<style>
+.anti-cheat-no-select,
+.anti-cheat-no-select * {
+    user-select: none !important;
+    -webkit-user-select: none !important;
+}
+
+.anti-cheat-no-select input,
+.anti-cheat-no-select textarea {
+    user-select: auto !important;
+    -webkit-user-select: auto !important;
+}
+</style>
