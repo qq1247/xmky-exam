@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useParmStore } from '@/stores/parm'
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -475,6 +476,19 @@ const router = createRouter({
             ]
         },
     ],
+})
+
+// 全局后置守卫：刷新或跳转后恢复浏览器标题和图标
+router.afterEach((to) => {
+    const parmStore = useParmStore()
+    const sysName = parmStore.sysName
+    if (sysName) {
+        document.title = to.meta.title ? `${to.meta.title} - ${sysName}` : sysName
+        const favicon = document.querySelector('link[rel="icon"]') as HTMLLinkElement
+        if (favicon) {
+            favicon.href = `${window.domain?.url}login/logo`
+        }
+    }
 })
 
 export default router
