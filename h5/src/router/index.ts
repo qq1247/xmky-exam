@@ -486,7 +486,8 @@ router.afterEach((to) => {
         document.title = to.meta.title ? `${to.meta.title} - ${sysName}` : sysName
         const favicon = document.querySelector('link[rel="icon"]') as HTMLLinkElement
         if (favicon) {
-            favicon.href = `${window.domain?.url}login/logo`
+            const url = window.domain?.url?.endsWith('/') ? window.domain.url : `${window.domain?.url}/`
+            favicon.href = `${url}login/logo`
         }
     }
 })

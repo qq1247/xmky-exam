@@ -10,7 +10,8 @@ export default {
 			url: '/static/config.js?t=' + new Date().getTime(),
 			success: (res) => {
 				let SERVER = eval(res.data);
-				uni.setStorageSync('BASE_URL', SERVER.BASE_URL);
+				// 规范化地址：去除尾部斜杠，配置时带不带斜杠都不影响使用
+				uni.setStorageSync('BASE_URL', SERVER.BASE_URL.replace(/\/+$/, ''));
 			},
 			fail: (res) => {
 				console.log('获取后台地址错误：' + res.errMsg);
@@ -19,7 +20,8 @@ export default {
 		// #endif
 
 		// #ifdef MP-WEIXIN
-		uni.setStorageSync('BASE_URL', BASE_URL);
+		// 规范化地址：去除尾部斜杠，配置时带不带斜杠都不影响使用
+		uni.setStorageSync('BASE_URL', BASE_URL.replace(/\/+$/, ''));
 		// #endif
 	},
 	onShow: function () {},

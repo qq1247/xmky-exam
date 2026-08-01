@@ -4,9 +4,12 @@ import { ElMessage } from 'element-plus'
 import qs from 'qs'
 import router from '@/router'
 
+// 规范化地址：确保尾部有斜杠，配置时带不带斜杠都不影响使用
+const baseUrl = window.domain?.url?.endsWith('/') ? window.domain.url : `${window.domain?.url}/`
+
 // http请求
 const http = axios.create({
-    baseURL: window.domain?.url,
+    baseURL: baseUrl,
     timeout: 10000,
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     transformRequest: [function (data, headers) {
@@ -25,7 +28,7 @@ const http = axios.create({
     }],
 })
 const refreshHttp = axios.create({
-    baseURL: window.domain?.url,
+    baseURL: baseUrl,
     timeout: 6000,
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     transformRequest: [function (data) {
