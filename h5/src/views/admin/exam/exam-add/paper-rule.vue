@@ -240,6 +240,7 @@ import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import XmksSelect from '@/components/xmks-select.vue'
 import { useExamStore } from '@/stores/exam'
 import type { ExamRule } from '@/ts/exam/exam'
+import type { QuestionBank } from '@/ts/exam/question-bank'
 import { VueDraggable } from 'vue-draggable-plus'
 import { questionBankListpage } from '@/api/exam/question-bank'
 
@@ -380,6 +381,19 @@ function scrollView(index: number) {
     (document.querySelector(`#q${index}`) as HTMLElement).scrollIntoView(true)
 };
 
+// 获取题库指定类型的可用题数
+function getBankQuestionNum(bank: QuestionBank, questionType: number): number {
+    const b = bank as any
+    switch (questionType) {
+        case 1: return b.singleNum ?? 0
+        case 2: return b.multipleNum ?? 0
+        case 3: return (b.fillBlankObjNum ?? 0) 
+        case 4: return b.judgeNum ?? 0
+        case 5: return (b.qaObjNum ?? 0) 
+        default: return 0
+    }
+}
+
 // 下一步
 async function next() {
     if ((form.subjectiveQuestionNum + form.objectiveQuestionNum) === 0) {
@@ -389,11 +403,31 @@ async function next() {
 
     try {
         await formRef.value?.validate()
-        return true
     } catch (e) {
         ElMessage.error(`部分信息填写错误，请检查`)
         return false
     }
+
+    // 校验规则题数是否满足（同一题库+同一类型的规则累计计算）
+    const needNumMap = new Map<string, number>()
+    for (const examRule of form.examRules) {
+        if (examRule.type !== 2) continue
+        const key = `${examRule.questionBankId}_${examRule.questionType}`
+        needNumMap.set(key, (needNumMap.get(key) ?? 0) + (examRule.num ?? 0))
+    }
+    for (const [key, needNum] of needNumMap) {
+        const [bankId, questionType] = key.split('_')
+        const bank = questionBanks.value.find(b => String((b as QuestionBank).id) === bankId) as QuestionBank | undefined
+        if (!bank) continue
+        const availableNum = getBankQuestionNum(bank, Number(questionType))
+        if (needNum > availableNum) {
+            const typeName = dictStore.getList('QUESTION_TYPE').find(d => d.dictKey === questionType)?.dictValue ?? ''
+            ElMessage.error(`题库「${bank.name}」的${typeName}仅有${availableNum}题，规则共需抽取${needNum}题，请调整规则`)
+            return false
+        }
+    }
+
+    return true
 }
 </script>
 <style scoped lang="scss">
