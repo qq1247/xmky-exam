@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import _ from 'lodash'
 import { onBeforeRouteLeave } from 'vue-router';
 import { addListener, launch, removeListener, stop } from 'devtools-detector';
@@ -21,14 +21,54 @@ const props = defineProps({
     // pageExit: { type: [Boolean], required: false, default: true }, // 允许页面退出
 });
 
+const fileDialogOpen = ref(false) // 文件选择框是否打开中（打开期间暂停blur切屏检测，但visibilitychange检测始终生效）
+let fileDialogTimer: ReturnType<typeof setTimeout> | null = null
+
+// 暂停切屏检测（打开文件选择框前调用）：仅暂停blur检测，切标签页/最小化仍会被visibilitychange检测到
+function pauseScreenSwitch() {
+    if (props.screenSwitch) return
+    fileDialogOpen.value = true
+    if (fileDialogTimer) clearTimeout(fileDialogTimer)
+    fileDialogTimer = setTimeout(() => {
+        fileDialogOpen.value = false
+        fileDialogTimer = null
+        emit('screenSwitch', '文件选择超时') // 超过30秒未完成文件选择，视为切屏作弊
+    }, 30 * 1000) // 文件选择框最多豁免30秒
+}
+
+// 恢复切屏检测（文件选择框关闭后调用）
+function resumeScreenSwitch() {
+    fileDialogOpen.value = false
+    if (fileDialogTimer) {
+        clearTimeout(fileDialogTimer)
+        fileDialogTimer = null
+    }
+}
+
+defineExpose({ pauseScreenSwitch, resumeScreenSwitch })
+
 /************************组件生命周期相关*********************/
 onMounted(async () => {
+    // 点击上传按钮时自动暂停切屏检测（文件选择框会使浏览器失焦，属于正常操作）
+    document.addEventListener('click', handleUploadClick, true)
+
+    // 文件选择框关闭时恢复检测：选择文件后change事件触发
+    document.addEventListener('change', handleFileDialogClose, true)
+
+    // 文件选择框关闭时恢复检测：取消选择后窗口重新获得焦点
+    window.addEventListener('focus', handleWindowFocusForDialog)
+
     // if (!props.pageExit) {
     //     window.addEventListener('popstate', handlePopState)
     // }
 })
 
 onBeforeUnmount(() => {
+    document.removeEventListener('click', handleUploadClick, true)
+    document.removeEventListener('change', handleFileDialogClose, true)
+    window.removeEventListener('focus', handleWindowFocusForDialog)
+    resumeScreenSwitch()
+
     if (!props.hotkey) {
         document.removeEventListener('contextmenu', handleContextMenu)
         document.removeEventListener('keydown', handleKeyDown)
@@ -112,6 +152,7 @@ const handleDebug = (debug: boolean) => {// 调试页面
 // };
 
 const handleWindowBlur = () => {// 浏览器外点击
+    if (fileDialogOpen.value) return // 文件选择框打开导致的失焦，不判定切屏
     if (document.visibilityState === 'visible') {
         handleScreenSwitch('visible')
     }
@@ -129,6 +170,29 @@ const handleScreenSwitch = _.debounce((type: string) => {// 切屏（防抖）
         emit('screenSwitch', '打开标签页')
     }
 }, 2000)
+
+const handleUploadClick = (e: MouseEvent) => {// 点击上传按钮，文件选择框即将打开
+    if (props.screenSwitch) return
+    const target = e.target as HTMLElement
+    if (target.closest('.el-upload')) {
+        pauseScreenSwitch()
+    }
+}
+
+const handleFileDialogClose = (e: Event) => {// 文件选择框关闭（选择了文件）
+    if ((e.target as HTMLElement)?.tagName === 'INPUT' && (e.target as HTMLInputElement).type === 'file') {
+        resumeScreenSwitch()
+    }
+}
+
+const handleWindowFocusForDialog = () => {// 文件选择框关闭（取消选择，窗口重新获得焦点）
+    if (!fileDialogOpen.value) return
+    setTimeout(() => {
+        if (fileDialogOpen.value && document.hasFocus()) {
+            resumeScreenSwitch()
+        }
+    }, 2000)
+}
 
 /************************监听相关（放到事件后面，没初始化）*****************************/
 watch(

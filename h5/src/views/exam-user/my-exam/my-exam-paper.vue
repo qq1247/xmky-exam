@@ -112,7 +112,7 @@
                                                                 fit="contain" />
                                                             <div class="img__inner">
                                                                 <span class="img__txt">
-                                                                    图{{ toChinaNum(index + 1) }}
+                                                                    图{{ toChinaNum((index as number) + 1) }}
                                                                 </span>
                                                                 <span v-if="myExam.state === 2" @click.stop="() => {
                                                                     examQuestion.imgFiles.splice(index, 1);
