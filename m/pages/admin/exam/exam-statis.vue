@@ -20,7 +20,7 @@
 		</view>
 		<view class="exam-statis__main">
 			<uv-tabs
-				:list="[{ name: '统计信息' }, { name: '考试排名' }, { name: '作弊记录' }]"
+				:list="[{ name: '统计信息' }, { name: '考试排名' }, { name: '错题分析' }, { name: '作弊记录' }]"
 				:current="curTabIndex"
 				:scrollable="false"
 				lineHeight="4rpx"
@@ -130,6 +130,26 @@
 					></uni-load-more>
 				</template>
 				<template v-if="curTabIndex === 2">
+					<view v-if="exam.markState !== 3" class="exam-not-end">考试未结束，暂无错题数据</view>
+					<template v-else>
+					<view v-for="(wrongQuestion, index) in examWrongQuestionListpage.list" :key="index" class="list">
+						<view class="list__wrap">
+							<view class="list__title">{{ wrongQuestion.questionTitle }}</view>
+							<view class="list__outer">
+								<view class="list__tag list__tag--score">答错次数：{{ wrongQuestion.wrongNum }}</view>
+							</view>
+						</view>
+					</view>
+					<uni-load-more
+						v-if="examWrongQuestionListpage.list?.length"
+						:status="examWrongQuestionListpage.status"
+						:contentText="{ contentdown: '点击查看更多', contentrefresh: '加载中', contentnomore: '没有更多数据了' }"
+						@clickLoadMore="examWrongQuestionQuery(true)"
+					></uni-load-more>
+					<xmky-empty v-if="!examWrongQuestionListpage.list?.length"></xmky-empty>
+					</template>
+				</template>
+				<template v-if="curTabIndex === 3">
 					<view v-for="(sxe, index) in examSxeListpage.list" :key="index" class="list">
 						<view class="list__wrap">
 							<view class="list__title">{{ sxe.userName }} | {{ sxe.loginName }} | {{ sxe.orgName }}</view>
@@ -163,7 +183,7 @@ import { Exam } from '@/ts/exam.d';
 import { MyExam } from '@/ts/myExam.d';
 import { Page } from '@/ts/page.d';
 import { examGet } from '@/api/exam';
-import { reportExamRankListpage, reportExamStatis, reportExamSxeListpage } from '@/api/report';
+import { reportExamRankListpage, reportExamStatis, reportExamSxeListpage, reportExamWrongQuestionListpage } from '@/api/report';
 import { loginSysTime } from '@/api/login';
 import dayjs from 'dayjs';
 import { diff } from '@/util/timeUtil';
@@ -212,6 +232,13 @@ const examSxeListpage = reactive<Page<any>>({
 	list: [],
 	status: 'more'
 }); // 作弊记录列表
+const examWrongQuestionListpage = reactive<Page<any>>({
+	curPage: 1,
+	pageSize: 10,
+	total: 0,
+	list: [],
+	status: 'more'
+}); // 错题分析列表
 const taskListHeight = ref(0); // 下侧列表沾满剩余空间
 
 const statis = reactive({
@@ -296,6 +323,7 @@ onLoad(async (option) => {
 	examSxeQuery(false); // 作弊记录
 	await examQuery(); // 这里保持同步，下面用到
 	if (exam.markState === 3) {
+		examWrongQuestionQuery(false); // 错题分析（考试结束后才查询）
 		await examStatisQuery();
 	}
 });
@@ -402,6 +430,26 @@ async function examSxeQuery(append: boolean) {
 	examSxeListpage.total = data.total;
 	examSxeListpage.status = examSxeListpage.list.length < examSxeListpage.total ? 'more' : 'no-more';
 }
+
+// 错题分析列表
+async function examWrongQuestionQuery(append: boolean) {
+	examWrongQuestionListpage.status = 'loading';
+	examWrongQuestionListpage.curPage = append ? examWrongQuestionListpage.curPage + 1 : 1;
+
+	let { data } = await reportExamWrongQuestionListpage({
+		examId: pageParm.examId,
+		curPage: examWrongQuestionListpage.curPage,
+		pageSize: examWrongQuestionListpage.pageSize
+	});
+
+	if (append) {
+		data.list.length && examWrongQuestionListpage.list.push(...data.list);
+	} else {
+		examWrongQuestionListpage.list = data.list;
+	}
+	examWrongQuestionListpage.total = data.total;
+	examWrongQuestionListpage.status = examWrongQuestionListpage.list.length < examWrongQuestionListpage.total ? 'more' : 'no-more';
+}
 </script>
 <style lang="scss" scoped>
 .exam-statis {
@@ -460,6 +508,16 @@ async function examSxeQuery(append: boolean) {
 			border-radius: 30rpx 30rpx 30rpx 30rpx;
 			margin-top: 20rpx;
 			margin-bottom: max(20px, env(safe-area-inset-bottom, 20px));
+			.exam-not-end {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				padding: 120rpx 0rpx;
+				font-size: 28rpx;
+				color: #8f939c;
+				background-color: #fff;
+				border-radius: 16rpx;
+			}
 			.list {
 				display: flex;
 				border-bottom: 1px solid #dfdfdf;

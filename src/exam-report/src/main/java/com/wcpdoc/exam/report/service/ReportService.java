@@ -79,5 +79,14 @@ public interface ReportService {
 	 * @return Map<String, Object> 包含时间标签和答题数量的Map
 	 */
 	Map<String, Object> answerStatis(Integer examId);
+
+	/**
+	 * 考试错题分页列表
+	 * 
+	 * v1.0 zhanghc 2026年8月2日下午3:00:00
+	 * @param pageIn
+	 * @return PageOut
+	 */
+	PageOut examWrongQuestionListpage(PageIn pageIn);
 	
 }

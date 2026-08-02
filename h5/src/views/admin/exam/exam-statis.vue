@@ -156,6 +156,30 @@
                                 @size-change="examRankQuery" @current-change="examRankQuery" @prev-click="examRankQuery"
                                 @next-click="examRankQuery" />
                         </el-tab-pane>
+                        <el-tab-pane label="错题分析" name="examWrongQuestion">
+                            <div v-if="exam.markState !== 3" class="exam-not-end">考试未结束，暂无错题数据</div>
+                            <template v-else>
+                            <el-form :inline="true" size="large" class="query">
+                                <el-form-item label="">
+                                    <el-input v-model="examWrongQuestionForm.questionTitle" placeholder="请输入题干" />
+                                </el-form-item>
+                                <el-form-item>
+                                    <el-button type="primary" class="query__btn"
+                                        @click="examWrongQuestionQuery()">查询</el-button>
+                                </el-form-item>
+                            </el-form>
+                            <el-table :data="examWrongQuestionListpage.list" size="small" row-key="questionTitle" height="450px"
+                                class="table">
+                                <el-table-column prop="questionTitle" label="题干" align="center" show-overflow-tooltip />
+                                <el-table-column prop="wrongNum" label="答错次数" align="center" width="120" />
+                            </el-table>
+                            <el-pagination v-model:current-page="examWrongQuestionListpage.curPage"
+                                v-model:page-size="examWrongQuestionListpage.pageSize" :total="examWrongQuestionListpage.total" background
+                                layout="prev, pager, next" :hide-on-single-page="false" size="large" class="pagination"
+                                @size-change="examWrongQuestionQuery" @current-change="examWrongQuestionQuery" @prev-click="examWrongQuestionQuery"
+                                @next-click="examWrongQuestionQuery" />
+                            </template>
+                        </el-tab-pane>
                         <el-tab-pane label="作弊记录" name="examSxe">
                             <el-form :inline="true" size="large" class="query">
                                 <el-form-item label="">
@@ -209,7 +233,7 @@ import { use } from 'echarts/core'
 import * as echarts from 'echarts'
 import { BarChart, LineChart } from 'echarts/charts';
 import { GridComponent, DataZoomComponent } from 'echarts/components';
-import { reportExamRankListpage, reportExamStatis, reportPaperExportPdf, reportRankExportPdf, reportExamSxeListpage, reportAnswerStatis } from '@/api/report/report'
+import { reportExamRankListpage, reportExamStatis, reportPaperExportPdf, reportRankExportPdf, reportExamSxeListpage, reportExamWrongQuestionListpage, reportAnswerStatis } from '@/api/report/report'
 import { diff } from '@/util/timeUtil'
 import type { Listpage } from '@/ts/common/listpage'
 import { ElMessage } from 'element-plus'
@@ -247,6 +271,15 @@ const examSxeForm = reactive({// 作弊记录查询表单
     userName: '',
 })
 const examSxeListpage = reactive<Listpage>({// 作弊记录分页列表
+    curPage: 1,
+    pageSize: 10,
+    total: 0,
+    list: [],
+})
+const examWrongQuestionForm = reactive({// 错题分析查询表单
+    questionTitle: '',
+})
+const examWrongQuestionListpage = reactive<Listpage>({// 错题分析分页列表
     curPage: 1,
     pageSize: 10,
     total: 0,
@@ -466,6 +499,7 @@ onMounted(async () => {
     examSxeQuery()// 考试作弊列表
     await examQuery() // 这里保持同步，下面用到
     if (exam.markState === 3) {
+        examWrongQuestionQuery()// 错题分析列表（考试结束后才查询）
         await examStatisQuery()
         answerActivityQuery()
     }
@@ -548,6 +582,23 @@ async function examSxeQuery() {
 
     examSxeListpage.list = data.list
     examSxeListpage.total = data.total
+}
+
+// 错题分析查询
+async function examWrongQuestionQuery() {
+    const { data: { code, data } } = await reportExamWrongQuestionListpage({
+        examId: route.params.id,
+        questionTitle: examWrongQuestionForm.questionTitle,
+        curPage: examWrongQuestionListpage.curPage,
+        pageSize: examWrongQuestionListpage.pageSize,
+    })
+
+    if (code !== 200) {
+        return
+    }
+
+    examWrongQuestionListpage.list = data.list
+    examWrongQuestionListpage.total = data.total
 }
 
 // 答题活跃度统计
@@ -1038,6 +1089,13 @@ function setRowClassName({ rowIndex }: { rowIndex: number }) {
                             }
 
                         }
+                    }
+
+                    .exam-not-end {
+                        align-self: center;
+                        padding: 60px 0px;
+                        font-size: 16px;
+                        color: #999999;
                     }
 
                     .query {

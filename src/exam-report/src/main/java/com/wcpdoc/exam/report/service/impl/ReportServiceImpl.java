@@ -33,6 +33,7 @@ import com.wcpdoc.exam.core.entity.ExamQuestion;
 import com.wcpdoc.exam.core.entity.ExamRule;
 import com.wcpdoc.exam.core.entity.Exer;
 import com.wcpdoc.exam.core.entity.MyExam;
+import com.wcpdoc.exam.core.entity.MyExamQuestion;
 import com.wcpdoc.exam.core.entity.MyMark;
 import com.wcpdoc.exam.core.entity.Question;
 import com.wcpdoc.exam.core.dao.MyQuestionDao;
@@ -509,6 +510,20 @@ public class ReportServiceImpl extends BaseServiceImp<Object> implements ReportS
 		result.put("answerCounts", answerCounts);
 
 		return result;
+	}
+
+	@Override
+	public PageOut examWrongQuestionListpage(PageIn pageIn) {
+		Page<Map<String, Object>> page = myQuestionDao.selectJoinMapsPage(pageIn.toPage(), //
+				new MPJQueryWrapper<MyExamQuestion>().setAlias("MY_EXAM_QUESTION")//
+						.innerJoin("EXM_QUESTION QUESTION ON MY_EXAM_QUESTION.QUESTION_ID = QUESTION.ID")//
+						.select("QUESTION.TITLE AS QUESTION_TITLE", "COUNT(*) AS WRONG_NUM")//
+						.eq("MY_EXAM_QUESTION.EXAM_ID", pageIn.getParm("examId"))//
+						.apply("MY_EXAM_QUESTION.USER_SCORE <> MY_EXAM_QUESTION.SCORE")//
+						.like(pageIn.hasParm("questionTitle"), "QUESTION.TITLE", pageIn.getParm("questionTitle"))//
+						.groupBy("QUESTION.ID", "QUESTION.TITLE")//
+						.orderByDesc("WRONG_NUM"));
+		return new PageOut(page.getRecords(), page.getTotal());
 	}
 
 }

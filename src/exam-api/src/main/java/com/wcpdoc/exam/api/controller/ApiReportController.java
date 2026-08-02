@@ -324,6 +324,28 @@ public class ApiReportController extends BaseController {
 	}
 
 	/**
+	 * 考试错题列表
+	 * 
+	 * v1.0 zhanghc 2026年8月2日下午3:00:00
+	 * 
+	 * @param pageIn
+	 * @return PageResult
+	 */
+	@RequestMapping("/exam/wrong-question-listpage")
+	public PageResult examWrongQuestionListpage(PageIn pageIn) {
+		try {
+			PageOut pageOut = reportService.examWrongQuestionListpage(pageIn);
+			return PageResultEx.ok().data(pageOut);
+		} catch (MyException e) {
+			log.error("考试错题列表错误：{}", e.getMessage());
+			return PageResult.err().msg(e.getMessage());
+		} catch (Exception e) {
+			log.error("考试错题列表错误：", e);
+			return PageResult.err();
+		}
+	}
+
+	/**
 	 * 答题活跃度统计
 	 * 
 	 * v1.0 zhanghc 2026年6月14日下午3:00:00
