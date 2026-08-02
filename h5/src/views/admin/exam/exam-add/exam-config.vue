@@ -49,11 +49,12 @@
                     `试题乱序：章节内试题进行随机排序，无章节则所有试题进行随机排序<br/>
                     选项乱序：单选多选题的选项进行随机排序<br/>
                     禁止考试中切屏：禁止切出浏览器查询资料，一分钟内算一次，超出3次自动交卷；<br/>
-                    禁止浏览器调试：禁止复制粘贴、右键、调试代码等`)">
+                    禁止浏览器调试：禁止复制粘贴、右键、调试代码等<br/>
+                    试卷水印：答题界面显示考生姓名+动态时间水印，防止拍照/截图泄露试题`)">
                     <el-checkbox-group v-model="form.sxes">
                         <el-checkbox v-for="dict in dictStore.getList('EXAM_SXES').filter(dict => {
                             if (form.genType === 2) {
-                                if (dict.dictKey == '2' || dict.dictKey == '3' || dict.dictKey === '4') {
+                                if (dict.dictKey == '2' || dict.dictKey == '3' || dict.dictKey === '4' || dict.dictKey === '5') {
                                     return true
                                 }
                                 return false
@@ -173,9 +174,9 @@ onMounted(async () => {
         form.passScore = Math.round(form.totalScore * 0.6)
     }
 
-    // 如果是随机组卷，去掉随机选项
+    // 如果是随机组卷，去掉乱序选项（随机组卷本身已乱序，保留切屏/调试/水印等选项）
     if (form.genType === 2) {
-        form.sxes = []
+        form.sxes = form.sxes.filter(s => ![1, 2, '1', '2'].includes(s as any))
     }
 
     if (form.markType === 2 && form.scoreState === 3) {// 第一次是客观试卷，后添加主观题，如果选的交卷后，改为考试后

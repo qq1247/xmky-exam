@@ -1,5 +1,6 @@
 <template>
 	<view class="mypaper">
+		<xmky-watermark v-if="myExam.state === 2 && exam.sxes.includes(5)" :lines="[exam.name, `${userStore.name}${loginName ? '(' + loginName + ')' : ''}`]"></xmky-watermark>
 		<view class="mypaper-head">
 			<view class="mypaper-head__time">
 				<uni-icons customPrefix="iconfont" type="icon-shijian1" color="#231815" size="34rpx"></uni-icons>
@@ -213,6 +214,7 @@ import { MyExam } from '@/ts/myExam.d';
 import { Exam } from '@/ts/exam.d';
 import { ExamQuestion } from '@/ts/paper.d';
 import { myExamGet, myExamExamGet, myExamPaper, myExamAnswer, myExamFinish, myExamSxe } from '@/api/my-exam';
+import { userGet } from '@/api/user';
 import { loginSysTime } from '@/api/login';
 import { toChinaNum } from '@/util/numberUtil';
 import { useUserStore } from '@/stores/user';
@@ -274,6 +276,7 @@ const answerSheet = ref(); // 答题卡
 const marks = ref<number[]>([]); // 标记
 
 const host = ref(uni.getStorageSync('BASE_URL'));
+const loginName = ref(''); // 登录账号（水印显示）
 
 /************************组件生命周期相关*********************/
 onLoad(async (options) => {
@@ -286,6 +289,8 @@ onLoad(async (options) => {
 	uni.setNavigationBarTitle({
 		title: exam.name
 	});
+
+	userQuery(); // 查询登录账号（水印显示）
 });
 
 onReady(() => {
@@ -328,6 +333,12 @@ const examQuestion = computed(() => {
 });
 
 /************************事件相关*****************************/
+// 用户查询（水印显示登录账号）
+async function userQuery() {
+	let { data } = await userGet();
+	loginName.value = data.loginName;
+}
+
 // 考试查询
 async function examQuery() {
 	let { data } = await myExamExamGet({ examId: exam.id });

@@ -10,6 +10,10 @@
 </head>
 
 <body>
+	<!-- 试卷水印：考生姓名，防止试卷泄露 -->
+	<#if exam.sxes?? && exam.sxes?seq_contains(5)>
+	<div class="watermark"></div>
+	</#if>
 	<div class="paper">
 		<div class="paper__name">${exam.paperName}（${user.name}）</div>
 		<div class="total-question__score">
@@ -172,6 +176,18 @@
         font-family: '黑体', 'Heiti SC', 'Droidsansfallback';
         font-size: 14px;
         color: #303133;
+    }
+
+    .watermark {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 999;
+        pointer-events: none;
+        background-repeat: repeat;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='180'%3E%3Ctext x='50%25' y='50%25' dy='-10' font-size='14' fill='rgba(0,0,0,0.15)' text-anchor='middle' transform='rotate(-25 150 90)' font-family='Microsoft YaHei,sans-serif'%3E${user.name?url('UTF-8')}%3C/text%3E%3Ctext x='50%25' y='50%25' dy='10' font-size='14' fill='rgba(0,0,0,0.15)' text-anchor='middle' transform='rotate(-25 150 90)' font-family='Microsoft YaHei,sans-serif'%3E${.now?string('yyyy-MM-dd HH:mm:ss')}%3C/text%3E%3C/svg%3E");
     }
 
     .paper {

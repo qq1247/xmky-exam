@@ -86,7 +86,7 @@ async function copy(id: number) {
     }
     form.genType = data.genType
     form.passScore = data.passScore
-    form.sxes = data.sxes
+    form.sxes = (data.sxes || []).map((s: number) => String(s))
     form.showType = data.showType
     form.loginType = data.loginType
     form.anonState = data.anonState

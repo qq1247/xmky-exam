@@ -2,6 +2,8 @@
     <xmks-anti-cheat v-if="myExam.state === 2" :screen-switch="!exam.sxes.includes(3)" :debug="!exam.sxes.includes(4)"
         :hotkey="!exam.sxes.includes(4)" @screen-switch="(content) => sxes(3, content)"
         @hotkey="(content) => sxes(4, content)" @debug="(content) => sxes(4, content)"></xmks-anti-cheat>
+    <xmks-watermark v-if="myExam.state === 2 && exam.sxes.includes(5)"
+        :lines="[exam.name, `${userStore.name}${loginName ? '(' + loginName + ')' : ''}`]"></xmks-watermark>
     <div v-loading="load.loading" :element-loading-text="load.text"
         element-loading-background="rgba(122, 122, 122, 0.8)" class="my-exam-paper">
         <div class="my-exam-paper__head">
@@ -176,6 +178,7 @@ import { loginSysTime } from '@/api/login'
 import { myExamAnswer, myExamExamGet, myExamFinish, myExamGet, myExamPaper, myExamSxe } from '@/api/my/my-exam'
 import XmksQuestion from '@/components/question/xmks-question.vue'
 import XmksAntiCheat from '@/components/xmks-anti-cheat.vue'
+import XmksWatermark from '@/components/xmks-watermark.vue'
 import xmksCountDown from '@/components/xmks-count-down.vue'
 import http from '@/request'
 import type { Exam, ExamQuestion } from '@/ts/exam/exam'
@@ -190,6 +193,7 @@ import { useUserStore } from '@/stores/user'
 import { VueDraggable } from 'vue-draggable-plus'
 import { longzeVideoPlay } from "longze-vue3-video-player";
 import { fileUpload } from '@/api/sys/file'
+import { userGet } from '@/api/base/user'
 
 /************************变量定义相关***********************/
 const route = useRoute() // 路由
@@ -249,12 +253,14 @@ const load = reactive({// 加载
 
 const uploadUrl = `${http.defaults.baseURL}file/upload`// 上传地址
 const downloadUrl = `${http.defaults.baseURL}file/download`// 下载地址
+const loginName = ref('') // 登录账号（水印显示）
 
 /************************组件生命周期相关*********************/
 onMounted(async () => {
     await paperQuery() // 先获取试卷信息，因为后台检测到，当前用户如果是第一次打开试卷，才生成当前用户的考试和结束时间
     examQuery()
     myExamQuery()
+    userQuery() // 查询登录账号（水印显示）
 })
 
 /************************计算属性相关*************************/
@@ -317,6 +323,12 @@ async function paperQuery() {
         }
         return examQuestion;
     })
+}
+
+// 用户查询（水印显示登录账号）
+async function userQuery() {
+    const { data: { data } } = await userGet({})
+    loginName.value = data.loginName
 }
 
 // 考试查询

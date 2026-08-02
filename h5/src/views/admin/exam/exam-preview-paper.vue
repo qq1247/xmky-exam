@@ -1,6 +1,7 @@
 <template>
     <div v-loading="load.loading" :element-loading-text="load.text"
         element-loading-background="rgba(122, 122, 122, 0.8)" class="preview-paper">
+        <xmks-watermark v-if="sxes.includes(5)" :lines="[paperName, userStore.name]"></xmks-watermark>
         <div class="preview-paper__main">
             <div class="paper-toolbar">
                 <el-alert v-if="genType === 2" type="warning" :closable="false" class="paper-toolbar__alert">
@@ -73,16 +74,20 @@
 <script lang="ts" setup>
 import { onMounted, reactive, ref } from 'vue'
 import XmksQuestion from '@/components/question/xmks-question.vue'
+import XmksWatermark from '@/components/xmks-watermark.vue'
 import { examPreviewPaper } from '@/api/exam/exam'
 import { ElMessage } from 'element-plus'
 import http from '@/request'
+import { useUserStore } from '@/stores/user'
 
 /************************变量定义相关***********************/
 const examQuestions = ref<any[]>([])// 试卷
 const paperName = ref('')// 试卷名称
 const totalScore = ref(0)// 总分
 const genType = ref(1)// 组卷方式
+const sxes = ref<number[]>([])// 防作弊设置
 const logoUrl = ref(`${http.defaults.baseURL}login/logo`)// logo链接
+const userStore = useUserStore()// 用户缓存
 
 const toolbars = reactive({// 工具栏
     answerShow: false,
@@ -105,6 +110,7 @@ onMounted(async () => {
     paperName.value = params.paperName
     totalScore.value = params.totalScore
     genType.value = params.genType
+    sxes.value = (params.sxes || []).map((s: any) => Number(s))
 
     document.title = `${paperName.value} - 试卷预览`
     const favicon = document.querySelector('link[rel="icon"]') as HTMLLinkElement
