@@ -2,6 +2,10 @@
     <div class="exam-publish">
         <div class="exam-publish__head">
             <span class="exam-name">{{ form.name }}</span>
+            <el-button type="primary" class="preview-btn" :loading="preview.loading" @click="previewPaper">
+                <span v-if="!preview.loading" class="iconfont icon-icon-03 preview-btn__icon"></span>
+                <span>预览试卷</span>
+            </el-button>
         </div>
         <el-scrollbar height="calc(100vh - 364px)" class="exam-publish__mian">
             <div class="exam-info">
@@ -136,13 +140,39 @@
     </div>
 </template>
 <script lang="ts" setup>
+import { reactive } from 'vue'
 import { useDictStore } from '@/stores/dict'
 import { useExamStore } from '@/stores/exam'
 
 /************************变量定义相关***********************/
 const dictStore = useDictStore() // 字典缓存
 const form = useExamStore() // 表单
+const preview = reactive({// 预览状态
+    loading: false,
+})
 
+/************************事件相关*****************************/
+// 预览试卷（新标签页打开）
+function previewPaper() {
+    if (preview.loading) {
+        return
+    }
+    preview.loading = true
+
+    try {
+        sessionStorage.setItem('preview-paper-data', JSON.stringify({
+            genType: form.genType,
+            sxes: form.sxes,
+            paperName: form.paperName,
+            totalScore: form.totalScore,
+            examQuestions: form.examQuestions,
+            examRules: form.examRules,
+        }))
+        window.open('/preview-paper', '_blank')
+    } finally {
+        preview.loading = false
+    }
+}
 </script>
 <style scoped lang="scss">
 .exam-publish {
@@ -154,12 +184,29 @@ const form = useExamStore() // 表单
     border-radius: 15px 15px 15px 15px;
 
     .exam-publish__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
         margin-top: 30px;
 
         .exam-name {
             font-size: 20px;
             color: #333333;
             line-height: 45px;
+        }
+
+        .preview-btn {
+            height: 36px;
+            padding: 0px 20px;
+            border-radius: 6px;
+            border: 0px;
+            color: #FFFFFF;
+            font-size: 14px;
+            background-image: linear-gradient(to right, #04C7F2, #259FF8);
+
+            .preview-btn__icon {
+                margin-right: 5px;
+            }
         }
     }
 
@@ -420,4 +467,5 @@ const form = useExamStore() // 表单
     }
 
 }
+
 </style>

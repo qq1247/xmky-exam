@@ -40,6 +40,9 @@ export function examMarkUserList(parm: object) {
 export function examAssist(parm: object) {
     return request.post('/exam/assist', parm);
 }
+export function examPreviewPaper(data?: object | string, config?: AxiosRequestConfig<object> | undefined) {
+    return request.post('/exam/preview-paper', data, config);
+}
 export function examPaper(parm: object) {
     return request.post('/exam/paper', parm);
 }

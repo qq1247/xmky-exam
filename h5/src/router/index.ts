@@ -408,6 +408,11 @@ const router = createRouter({
 
         },
         {
+            path: '/preview-paper',
+            meta: { title: '试卷预览' },
+            component: () => import('@/views/admin/exam/exam-preview-paper.vue'),
+        },
+        {
             path: '/my-exam',
             meta: { title: '我的考试导航' },
             component: () => import('@/views/exam-user/my-exam/my-exam-nav.vue'),

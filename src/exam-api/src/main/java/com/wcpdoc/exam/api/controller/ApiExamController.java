@@ -1,6 +1,7 @@
 package com.wcpdoc.exam.api.controller;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -34,14 +35,19 @@ import com.wcpdoc.core.util.CollectionUtil;
 import com.wcpdoc.core.util.SpringUtil;
 import com.wcpdoc.core.util.ValidateUtil;
 import com.wcpdoc.exam.core.entity.Exam;
+import com.wcpdoc.exam.core.entity.ExamRule;
 import com.wcpdoc.exam.core.entity.MyMark;
 import com.wcpdoc.exam.core.entity.Question;
+import com.wcpdoc.exam.core.entity.QuestionOption;
 import com.wcpdoc.exam.core.entity.ex.ExamInfo;
+import com.wcpdoc.exam.core.entity.ex.ExamQuestionEx;
 import com.wcpdoc.exam.core.service.ExamCacheService;
 import com.wcpdoc.exam.core.service.ExamQuestionService;
 import com.wcpdoc.exam.core.service.ExamRuleService;
 import com.wcpdoc.exam.core.service.ExamService;
 import com.wcpdoc.exam.core.service.MyMarkService;
+import com.wcpdoc.exam.core.service.QuestionService;
+import com.wcpdoc.exam.core.util.ExamUtil;
 import com.wcpdoc.exam.core.util.QuestionUtil;
 
 import lombok.RequiredArgsConstructor;
@@ -65,6 +71,7 @@ public class ApiExamController extends BaseController {
 	private final BaseCacheService baseCacheService;
 	private final ProgressBarService progressBarService;
 	private final UserService userService;
+	private final QuestionService questionService;
 
 	/**
 	 * 考试列表
@@ -282,6 +289,239 @@ public class ApiExamController extends BaseController {
 			return PageResult.err().msg(e.getMessage());
 		} catch (Exception e) {
 			log.error("考试获取错误：", e);
+			return PageResult.err();
+		}
+	}
+
+	/**
+	 * 试卷预览（模拟发卷，不保存数据）
+	 * 
+	 * v1.0 zhanghc 2026年8月2日下午3:00:00
+	 * 
+	 * @param examInfo 考试信息（json）
+	 * @return PageResult
+	 */
+	@RequestMapping("/preview-paper")
+	public PageResult previewPaper(@RequestBody ExamInfo examInfo) {
+		try {
+			if (!(CurLoginUserUtil.isAdmin() || CurLoginUserUtil.isSubAdmin())) {
+				throw new MyException("无操作权限");
+			}
+
+			List<Map<String, Object>> examQuestions = new ArrayList<>();
+			if (examInfo.getGenType() == 1) {// 人工组卷
+				List<Map<String, Object>> shuffleCacheList = new ArrayList<>();// 乱序缓存列表，用于试题乱序
+				List<Integer> shuffleIndexList = new ArrayList<>();// 试题乱序位置索引缓存
+				for (int i = 0; i < examInfo.getExamQuestions().size(); i++) {
+					ExamQuestionEx examQuestion = examInfo.getExamQuestions().get(i);
+					Map<String, Object> questionMap = new HashMap<>();
+					questionMap.put("type", examQuestion.getType());
+					if (examQuestion.getType() == 1) {// 章节
+						questionMap.put("chapterName", examQuestion.getChapterName());
+						questionMap.put("chapterTxt", examQuestion.getChapterTxt());
+					} else {// 试题
+						Question _question = examCacheService.getQuestion(examQuestion.getQuestionId());
+						questionMap.put("questionId", _question.getId());
+						questionMap.put("questionType", _question.getType());
+						questionMap.put("markType", _question.getMarkType());
+						questionMap.put("title", _question.getTitle());
+						questionMap.put("imgFileIds", _question.getImgFileIds());
+						questionMap.put("videoFileId", _question.getVideoFileId());
+						questionMap.put("markOptions", examQuestion.getMarkOptions());
+						questionMap.put("score", examQuestion.getScore());
+						questionMap.put("scores", examQuestion.getScores());
+						questionMap.put("analysis", _question.getAnalysis());
+
+						if (QuestionUtil.hasSingleChoice(_question)
+								|| QuestionUtil.hasMultipleChoice(_question)) {// 如果是单选或多选，添加选项字段
+							List<QuestionOption> questionOptionList = examCacheService
+									.getQuestionOptionList(_question.getId());// A,B,C,D
+							List<String> _options = new ArrayList<>();
+							List<Integer> optionsNo = null;
+							if (ExamUtil.hasOptionRand(examInfo)) {// 如果是选项乱序
+								optionsNo = shuffleNums(1, questionOptionList.size());// D,B,A,C
+								for (int optionNo : optionsNo) {
+									_options.add(questionOptionList.get(optionNo - 1).getOptions());
+								}
+							} else {
+								questionOptionList//
+										.forEach(questionOption -> _options.add(questionOption.getOptions()));
+							}
+							questionMap.put("options", _options);
+
+							List<Object> _answers = new ArrayList<>();
+							Map<String, String> optionsNoCache = optionsNoCache(optionsNo);// 选项乱序答案映射
+							examCacheService.getQuestionAnswerList(_question.getId())//
+									.forEach(answer -> {
+										if (QuestionUtil.hasSingleChoice(_question)) {
+											_answers.add(optionsNoCache != null
+													? optionsNoCache.get(answer.getAnswer())
+													: answer.getAnswer());
+										} else {// 多选
+											for (String _answer : answer.getAnswer().split(",")) {
+												_answers.add(optionsNoCache != null
+														? optionsNoCache.get(_answer)
+														: _answer);
+											}
+										}
+									});
+							questionMap.put("answers", _answers);
+						} else {// 非单选多选试题
+							List<Object> _answers = new ArrayList<>();
+							examCacheService.getQuestionAnswerList(_question.getId())//
+									.forEach(answer -> {
+										if (QuestionUtil.hasJudge(_question)
+												|| (QuestionUtil.hasQA(_question)
+														&& QuestionUtil.hasSubjective(_question))) {
+											_answers.add(answer.getAnswer());
+										} else if (QuestionUtil.hasFillBlank(_question)
+												|| (QuestionUtil.hasQA(_question)
+														&& QuestionUtil.hasObjective(_question))) {
+											_answers.add(answer.getAnswer());
+										}
+									});
+							questionMap.put("answers", _answers);
+						}
+					}
+					examQuestions.add(questionMap);
+
+					if (ExamUtil.hasQuestionRand(examInfo)) {// 如果是试题乱序（章节不能乱序；试题不能跨章节乱序）
+						if (examQuestion.getType() == 2) {// 试题加入乱序缓存
+							shuffleCacheList.add(questionMap);
+							shuffleIndexList.add(examQuestions.size() - 1);// 记录试题在examQuestions中的位置
+						}
+						if (examQuestion.getType() == 1 || i >= examInfo.getExamQuestions().size() - 1) {// 如果是章节或最后一道题，乱序已经缓存的试题
+							Collections.shuffle(shuffleCacheList);
+							for (int j = 0; j < shuffleIndexList.size(); j++) {// 把乱序后的试题放回原位置，实现试题顺序乱序
+								examQuestions.set(shuffleIndexList.get(j), shuffleCacheList.get(j));
+							}
+							shuffleCacheList.clear();
+							shuffleIndexList.clear();
+						}
+					}
+				}
+
+				int no = 1;
+				for (Map<String, Object> questionMap : examQuestions) {// 按最终顺序依次分配题号
+					if ((Integer) questionMap.get("type") == 2) {
+						questionMap.put("no", no++);
+					}
+				}
+			} else if (examInfo.getGenType() == 2) {// 随机组卷，模拟抽题（参考publishUser逻辑，不保存数据）
+				Map<Integer, List<Question>> questionListCache = new HashMap<>();
+				examInfo.getExamRules().stream()//
+						.filter(examRule -> examRule.getType() == 2)// 提取需要的题库
+						.map(ExamRule::getQuestionBankId)// 题库ID
+						.collect(Collectors.toSet()).stream()// 去重
+						.forEach(questionBankId -> questionListCache.put(questionBankId,
+								questionService.getList(questionBankId)));// 把题库缓存起来，用于模拟随机抽题
+
+				Set<Question> questionOfUsed = new HashSet<>();
+				int no = 1;
+				for (ExamRule examRule : examInfo.getExamRules()) {
+					Map<String, Object> questionMap = new HashMap<>();
+					if (examRule.getType() == 1) {// 章节
+						questionMap.put("type", 1);
+						questionMap.put("chapterName", examRule.getChapterName());
+						questionMap.put("chapterTxt", examRule.getChapterTxt());
+						examQuestions.add(questionMap);
+					} else {// 规则，按规则随机抽题
+						List<Question> questionList = questionListCache.get(examRule.getQuestionBankId());
+						Collections.shuffle(questionList);// 从当前规则中随机抽题（乱序模拟随机）
+						Integer ruleRemainNum = examRule.getNum();// 该规则试题数量，找到一个数量减一
+						for (Question question : questionList) {
+							if (ruleRemainNum <= 0) {// 满足规则，处理下一个规则
+								break;
+							}
+							if (questionOfUsed.contains(question)) {// 已经使用过的试题就不能再用，继续找下一个
+								continue;
+							}
+							if (examRule.getQuestionType() != question.getType() // 当前试题不符合当前抽题规则，继续找下一个
+									|| examRule.getMarkType() != question.getMarkType()) {
+								continue;
+							}
+
+							Map<String, Object> _questionMap = new HashMap<>();
+							_questionMap.put("type", 2);
+							_questionMap.put("no", no++);
+							_questionMap.put("questionId", question.getId());
+							_questionMap.put("questionType", question.getType());
+							_questionMap.put("markType", question.getMarkType());
+							_questionMap.put("title", question.getTitle());
+							_questionMap.put("imgFileIds", question.getImgFileIds());
+							_questionMap.put("videoFileId", question.getVideoFileId());
+							_questionMap.put("markOptions", examRule.getMarkOptions());
+							_questionMap.put("score", examRule.getScore());
+							_questionMap.put("scores", QuestionUtil.hasMultipleChoice(question)
+									? java.util.stream.Stream.of(examRule.getScores()).collect(Collectors.toList())
+									: null);
+							_questionMap.put("analysis", question.getAnalysis());
+
+							List<String> _options = new ArrayList<>();
+							if (QuestionUtil.hasSingleChoice(question)
+									|| QuestionUtil.hasMultipleChoice(question)) {// 如果是单选或多选，添加选项字段
+								List<QuestionOption> questionOptionList = examCacheService
+										.getQuestionOptionList(question.getId());// A,B,C,D
+								List<Integer> optionsNo = null;
+								if (ExamUtil.hasOptionRand(examInfo)) {// 如果是选项乱序
+									optionsNo = shuffleNums(1, questionOptionList.size());// D,B,A,C
+									for (int optionNo : optionsNo) {
+										_options.add(questionOptionList.get(optionNo - 1).getOptions());
+									}
+								} else {
+									questionOptionList//
+											.forEach(questionOption -> _options.add(questionOption.getOptions()));
+								}
+								_questionMap.put("options", _options);
+
+								List<Object> _answers = new ArrayList<>();
+								Map<String, String> optionsNoCache = optionsNoCache(optionsNo);// 选项乱序答案映射
+								examCacheService.getQuestionAnswerList(question.getId())//
+										.forEach(answer -> {
+											if (QuestionUtil.hasSingleChoice(question)) {
+												_answers.add(optionsNoCache != null
+														? optionsNoCache.get(answer.getAnswer())
+														: answer.getAnswer());
+											} else {// 多选
+												for (String _answer : answer.getAnswer().split(",")) {
+													_answers.add(optionsNoCache != null
+															? optionsNoCache.get(_answer)
+															: _answer);
+												}
+											}
+										});
+								_questionMap.put("answers", _answers);
+							} else {// 非单选多选试题
+								List<Object> _answers = new ArrayList<>();
+								examCacheService.getQuestionAnswerList(question.getId())//
+										.forEach(answer -> {
+											if (QuestionUtil.hasJudge(question)
+													|| (QuestionUtil.hasQA(question)
+															&& QuestionUtil.hasSubjective(question))) {
+												_answers.add(answer.getAnswer());
+											} else if (QuestionUtil.hasFillBlank(question)
+													|| (QuestionUtil.hasQA(question)
+															&& QuestionUtil.hasObjective(question))) {
+												_answers.add(answer.getAnswer());
+											}
+										});
+								_questionMap.put("answers", _answers);
+							}
+
+							examQuestions.add(_questionMap);
+							questionOfUsed.add(question);
+							ruleRemainNum--;
+						}
+					}
+				}
+			}
+
+			return PageResultEx.ok().data(examQuestions);
+		} catch (MyException e) {
+			log.error("试卷预览错误：{}", e.getMessage());
+			return PageResult.err().msg(e.getMessage());
+		} catch (Exception e) {
+			log.error("试卷预览错误：", e);
 			return PageResult.err();
 		}
 	}
@@ -596,5 +836,41 @@ public class ApiExamController extends BaseController {
 			log.error("阅卷用户列表错误：", e);
 			return PageResult.err();
 		}
+	}
+
+	/**
+	 * 乱序数字（参考ExamServiceImpl.shuffleNums）
+	 * 
+	 * @param start 开始
+	 * @param end   结束
+	 * @return List<Integer>
+	 */
+	private List<Integer> shuffleNums(int start, int end) {
+		Integer[] shuffleNums = new Integer[end - start + 1];
+		for (int i = 0; i < shuffleNums.length; i++) {
+			shuffleNums[i] = start + i;
+		}
+
+		Collections.shuffle(CollectionUtil.toList(shuffleNums));
+		return Arrays.asList(shuffleNums);
+	}
+
+	/**
+	 * 选项乱序答案映射（参考MyExamQuestion.getOptionsNoCache）<br/>
+	 * 4,1,3,2 => {D:A, A:B, C:C, B:D}
+	 * 
+	 * @param optionsNo 选项乱序
+	 * @return Map<String, String>
+	 */
+	private Map<String, String> optionsNoCache(List<Integer> optionsNo) {
+		if (optionsNo == null) {
+			return null;
+		}
+
+		Map<String, String> cache = new HashMap<>();
+		for (int i = 0; i < optionsNo.size(); i++) {
+			cache.put(String.format("%s", (char) (64 + optionsNo.get(i))), String.format("%s", (char) (65 + i)));
+		}
+		return cache;
 	}
 }
