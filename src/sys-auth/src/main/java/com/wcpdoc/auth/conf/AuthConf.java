@@ -80,12 +80,7 @@ public class AuthConf {
 						"/api/user/pwd-init", //
 						"/api/user/frozen", //
 						"/api/parm/get", //
-						"/api/report/exam/rank-listpage", //
-						"/api/report/exam/statis", //
-						"/api/report/paper/export-pdf", //
-						"/api/report/rank/export-pdf", //
-						"/api/report/exer/track-listpage", //
-						"/api/report/exer/wrong-question-listpage", //
+						"/api/report/**", //
 						"/api/question-bank/**", //
 						"/api/question/**", //
 						"/api/exam/**", //

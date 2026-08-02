@@ -208,7 +208,7 @@
 
 <script lang="ts" setup>
 import { ref, reactive, computed } from 'vue';
-import { onLoad, onReady, onHide, onBackPress } from '@dcloudio/uni-app';
+import { onLoad, onReady, onHide, onShow, onBackPress } from '@dcloudio/uni-app';
 import { useDictStore } from '@/stores/dict';
 import { MyExam } from '@/ts/myExam.d';
 import { Exam } from '@/ts/exam.d';
@@ -278,6 +278,9 @@ const marks = ref<number[]>([]); // 标记
 const host = ref(uni.getStorageSync('BASE_URL'));
 const loginName = ref(''); // 登录账号（水印显示）
 
+const filePickerOpen = ref(false); // 文件选择框是否打开中（打开期间暂停切屏检测）
+let filePickerTimer: ReturnType<typeof setTimeout> | null = null;
+
 /************************组件生命周期相关*********************/
 onLoad(async (options) => {
 	exam.id = options.examId;
@@ -304,8 +307,23 @@ onReady(() => {
 
 onHide(() => {
 	if (myExam.state === 2 && exam.sxes.includes(3)) {
-		sxes('移动端切屏离开');
+		if (filePickerOpen.value) {
+			// 文件选择框打开导致的页面隐藏，不立即判定切屏，30秒超时兜底
+			if (filePickerTimer) clearTimeout(filePickerTimer);
+			filePickerTimer = setTimeout(() => {
+				filePickerOpen.value = false;
+				filePickerTimer = null;
+				sxes('移动端文件选择超时');
+			}, 30 * 1000);
+		} else {
+			sxes('移动端切屏离开');
+		}
 	}
+});
+
+onShow(() => {
+	// 文件选择完成或取消后返回页面，恢复切屏检测
+	resumeScreenSwitch();
 });
 
 /************************计算属性相关*************************/
@@ -546,6 +564,21 @@ function preview(imgFileIds: number[], index: number) {
 	});
 }
 
+// 暂停切屏检测（打开文件选择框前调用）：选择照片/视频会跳转系统相册或相机，属于正常操作
+function pauseScreenSwitch() {
+	filePickerOpen.value = true;
+	if (filePickerTimer) clearTimeout(filePickerTimer);
+}
+
+// 恢复切屏检测（文件选择完成或取消后调用）
+function resumeScreenSwitch() {
+	filePickerOpen.value = false;
+	if (filePickerTimer) {
+		clearTimeout(filePickerTimer);
+		filePickerTimer = null;
+	}
+}
+
 // 上传照片
 function uploadImg(examQuestion: ExamQuestion) {
 	if (examQuestion.answerImgFileIds.length >= 2) {
@@ -553,9 +586,11 @@ function uploadImg(examQuestion: ExamQuestion) {
 		return;
 	}
 
+	pauseScreenSwitch(); // 打开文件选择框前暂停切屏检测
 	uni.chooseImage({
 		extension: ['jpg', 'png', 'jpeg', 'JPG', 'PNG', 'JPEG'],
 		success: (chooseImageRes) => {
+			resumeScreenSwitch(); // 文件选择完成，恢复切屏检测
 			console.log(chooseImageRes.tempFiles[0].size);
 			if (chooseImageRes.tempFiles[0].size / 1024 > 2048) {
 				uni.showToast({ title: '图片最大支持2兆', icon: 'error' });
@@ -576,6 +611,9 @@ function uploadImg(examQuestion: ExamQuestion) {
 					answer(examQuestion);
 				}
 			});
+		},
+		fail: () => {
+			resumeScreenSwitch(); // 取消选择，恢复切屏检测
 		}
 	});
 }
@@ -587,9 +625,11 @@ function uploadVideo(examQuestion: ExamQuestion) {
 		return;
 	}
 
+	pauseScreenSwitch(); // 打开文件选择框前暂停切屏检测
 	uni.chooseVideo({
 		extension: ['mp4', 'MP4'],
 		success: function (chooseVideoRes) {
+			resumeScreenSwitch(); // 文件选择完成，恢复切屏检测
 			// #ifdef H5
 			if (chooseVideoRes.tempFile.size / 1024 > 10240) {
 				uni.showToast({ title: '视频最大支持10兆', icon: 'error' });
@@ -616,6 +656,9 @@ function uploadVideo(examQuestion: ExamQuestion) {
 					answer(examQuestion);
 				}
 			});
+		},
+		fail: () => {
+			resumeScreenSwitch(); // 取消选择，恢复切屏检测
 		}
 	});
 }

@@ -73,6 +73,7 @@ import com.wcpdoc.exam.core.service.MyExerService;
 import com.wcpdoc.exam.core.service.MyExerTrackMonthlyService;
 import com.wcpdoc.exam.core.service.MyPaperService;
 import com.wcpdoc.exam.core.service.MyWrongQuestionService;
+import com.wcpdoc.exam.core.service.MySxeService;
 import com.wcpdoc.exam.core.service.QuestionBankService;
 import com.wcpdoc.exam.core.service.QuestionService;
 import com.wcpdoc.exam.report.service.ReportService;
@@ -109,6 +110,7 @@ public class ApiReportController extends BaseController {
 	private final MyExerService myExerService;
 	private final QuestionService questionService;
 	private final MyWrongQuestionService myWrongQuestionService;
+	private final MySxeService mySxeService;
 
 	@Value("classpath:templates/prism.js")
 	private org.springframework.core.io.Resource prismJsResource;
@@ -269,7 +271,7 @@ public class ApiReportController extends BaseController {
 	}
 
 	/**
-	 * 考试排名
+	 * 考试排名列表
 	 * 
 	 * v1.0 chenyun 2021-12-15 13:44:47
 	 * 
@@ -291,10 +293,32 @@ public class ApiReportController extends BaseController {
 			}
 			return PageResultEx.ok().data(pageOut);
 		} catch (MyException e) {
-			log.error("考试排名错误：{}", e.getMessage());
+			log.error("考试排名列表错误：{}", e.getMessage());
 			return PageResult.err().msg(e.getMessage());
 		} catch (Exception e) {
-			log.error("考试排名错误：", e);
+			log.error("考试排名列表错误：", e);
+			return PageResult.err();
+		}
+	}
+
+	/**
+	 * 考试作弊列表
+	 * 
+	 * v1.0 zhanghc 2025年8月2日下午12:00:00
+	 * 
+	 * @param pageIn
+	 * @return PageResult
+	 */
+	@RequestMapping("/exam/sxe-listpage")
+	public PageResult examSxeListpage(PageIn pageIn) {
+		try {
+			PageOut pageOut = mySxeService.getListpage(pageIn);
+			return PageResultEx.ok().data(pageOut);
+		} catch (MyException e) {
+			log.error("考试作弊列表错误：{}", e.getMessage());
+			return PageResult.err().msg(e.getMessage());
+		} catch (Exception e) {
+			log.error("考试作弊列表错误：", e);
 			return PageResult.err();
 		}
 	}

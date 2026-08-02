@@ -330,7 +330,7 @@ public class ApiMyExamController extends BaseController {
 	 * v1.0 zhanghc 2025年3月16日上午11:19:25
 	 * 
 	 * @param examId  考试ID
-	 * @param type    作弊类型（3：禁止考试中切屏；）
+	 * @param type    作弊类型（3：禁止考试中切屏；4：禁止浏览器调试）
 	 * @param content 作弊内容
 	 * @return PageResult
 	 */

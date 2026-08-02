@@ -92,8 +92,7 @@
 						</view>
 						<view class="myread-exam__row">
 							<text class="myread-exam__label">防 作 弊：</text>
-							<!-- 在一行显示 -->
-							<text class="myread-exam__value" style="font-size: 22rpx">
+							<text class="myread-exam__value">
 								<template v-if="!exam.sxes.length">无</template>
 								<template v-else v-for="(sxe, index) in exam.sxes" :key="index">{{ index > 0 ? '、' : '' }}{{ dictStore.getValue('EXAM_SXES', sxe) }}</template>
 							</text>
@@ -116,7 +115,7 @@
 							客观题{{ questionStatisData.markTypeStatis.objective }}道 主观题{{ questionStatisData.markTypeStatis.subjective }}道
 						</text>
 						<view>
-							<qiun-data-charts canvas-id="exam-user-pie" type="pie" :opts="questionStatisOpts" :chartData="questionStatisData.typeStatis" :canvas2d="true"/>
+							<qiun-data-charts canvas-id="exam-user-pie" type="pie" :opts="questionStatisOpts" :chartData="questionStatisData.typeStatis" :canvas2d="true" />
 						</view>
 					</view>
 				</view>
@@ -598,7 +597,7 @@ async function toRetake() {
 				.myread-exam-content {
 					padding: 0rpx 30rpx;
 					.myread-exam__row {
-						height: 60rpx;
+						min-height: 60rpx;
 						.myread-exam__label {
 							font-size: 26rpx;
 							color: #8f939c;

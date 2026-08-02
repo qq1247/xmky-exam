@@ -365,7 +365,7 @@ public class MyExamServiceImpl extends BaseServiceImp<MyExam> implements MyExamS
 		mySxeService.save(mySxe);
 
 		long screenSwitchNum = mySxeService.getList(examId, userId).stream()//
-				.filter(_mySxe -> _mySxe.getType() == 3)//
+				.filter(_mySxe -> _mySxe.getType() == 3)// 只统计切屏事件
 				.count();
 		if (screenSwitchNum >= 3) {
 			Exam exam = examCacheService.getExam(examId);

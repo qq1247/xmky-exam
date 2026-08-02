@@ -1,7 +1,8 @@
 <template>
+    <xmks-watermark v-if="sxes.includes(5)"
+        :lines="[paperName, `${userStore.name}${loginName ? '(' + loginName + ')' : ''}`]"></xmks-watermark>
     <div v-loading="load.loading" :element-loading-text="load.text"
         element-loading-background="rgba(122, 122, 122, 0.8)" class="preview-paper">
-        <xmks-watermark v-if="sxes.includes(5)" :lines="[paperName, userStore.name]"></xmks-watermark>
         <div class="preview-paper__main">
             <div class="paper-toolbar">
                 <el-alert v-if="genType === 2" type="warning" :closable="false" class="paper-toolbar__alert">
@@ -76,6 +77,7 @@ import { onMounted, reactive, ref } from 'vue'
 import XmksQuestion from '@/components/question/xmks-question.vue'
 import XmksWatermark from '@/components/xmks-watermark.vue'
 import { examPreviewPaper } from '@/api/exam/exam'
+import { userGet } from '@/api/base/user'
 import { ElMessage } from 'element-plus'
 import http from '@/request'
 import { useUserStore } from '@/stores/user'
@@ -88,6 +90,7 @@ const genType = ref(1)// 组卷方式
 const sxes = ref<number[]>([])// 防作弊设置
 const logoUrl = ref(`${http.defaults.baseURL}login/logo`)// logo链接
 const userStore = useUserStore()// 用户缓存
+const loginName = ref('') // 登录账号（水印显示）
 
 const toolbars = reactive({// 工具栏
     answerShow: false,
@@ -118,10 +121,17 @@ onMounted(async () => {
         favicon.href = logoUrl.value
     }
 
+    userQuery() // 查询登录账号（水印显示）
     await paperQuery(params)
 })
 
 /************************事件相关*****************************/
+// 用户查询（水印显示登录账号）
+async function userQuery() {
+    const { data: { data } } = await userGet({})
+    loginName.value = data.loginName
+}
+
 // 试卷查询
 async function paperQuery(params: any) {
     load.text = '正在生成预览试卷...'

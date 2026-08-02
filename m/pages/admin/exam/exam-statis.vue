@@ -20,11 +20,11 @@
 		</view>
 		<view class="exam-statis__main">
 			<uv-tabs
-				:list="[{ name: '统计信息' }, { name: '考试排名' }]"
+				:list="[{ name: '统计信息' }, { name: '考试排名' }, { name: '作弊记录' }]"
 				:current="curTabIndex"
 				:scrollable="false"
 				lineHeight="4rpx"
-				lineWidth="350rpx"
+				lineWidth="230rpx"
 				lineColor="#0D9DF6"
 				:activeStyle="{
 					fontSize: '32rpx',
@@ -104,7 +104,8 @@
 					<view v-for="(examRank, index) in examRankListpage.list" :key="index" class="list">
 						<view class="list__wrap">
 							<view class="list__title">
-								{{ examRank.userName }} | {{ examRank.orgName }} | {{ examRank.myExamTotalScore != null ? examRank.myExamTotalScore : '-' }}分
+								{{ examRank.userName }} | {{ examRank.loginName }} | {{ examRank.orgName }} |
+								{{ examRank.myExamTotalScore != null ? examRank.myExamTotalScore : '-' }}分
 							</view>
 							<view class="list__outer">
 								<view class="list__tag list__tag--type">第{{ examRank.myExamNo || '-' }}名</view>
@@ -128,6 +129,27 @@
 						@clickLoadMore="examRankQuery(true)"
 					></uni-load-more>
 				</template>
+				<template v-if="curTabIndex === 2">
+					<view v-for="(sxe, index) in examSxeListpage.list" :key="index" class="list">
+						<view class="list__wrap">
+							<view class="list__title">{{ sxe.userName }} | {{ sxe.loginName }} | {{ sxe.orgName }}</view>
+							<view class="list__outer">
+								<view class="list__tag list__tag--type">{{ dictStore.getValue('EXAM_SXES', sxe.type) }}</view>
+								<view class="list__tag list__tag--user-name">{{ sxe.updateTime }}</view>
+							</view>
+							<view v-if="sxe.content" class="list__outer">
+								<text style="font-size: 24rpx; color: #8f939c">{{ sxe.content }}</text>
+							</view>
+						</view>
+					</view>
+					<uni-load-more
+						v-if="examSxeListpage.list?.length"
+						:status="examSxeListpage.status"
+						:contentText="{ contentdown: '点击查看更多', contentrefresh: '加载中', contentnomore: '没有更多数据了' }"
+						@clickLoadMore="examSxeQuery(true)"
+					></uni-load-more>
+					<xmky-empty v-if="!examSxeListpage.list?.length"></xmky-empty>
+				</template>
 			</scroll-view>
 		</view>
 		<view class="exam-statis-bottom"></view>
@@ -141,7 +163,7 @@ import { Exam } from '@/ts/exam.d';
 import { MyExam } from '@/ts/myExam.d';
 import { Page } from '@/ts/page.d';
 import { examGet } from '@/api/exam';
-import { reportExamRankListpage, reportExamStatis } from '@/api/report';
+import { reportExamRankListpage, reportExamStatis, reportExamSxeListpage } from '@/api/report';
 import { loginSysTime } from '@/api/login';
 import dayjs from 'dayjs';
 import { diff } from '@/util/timeUtil';
@@ -183,6 +205,13 @@ const examRankListpage = reactive<Page<any>>({
 	list: [],
 	status: 'more'
 }); // 考试排名列表
+const examSxeListpage = reactive<Page<any>>({
+	curPage: 1,
+	pageSize: 10,
+	total: 0,
+	list: [],
+	status: 'more'
+}); // 作弊记录列表
 const taskListHeight = ref(0); // 下侧列表沾满剩余空间
 
 const statis = reactive({
@@ -263,8 +292,9 @@ let scoreStatisData = reactive({
 /************************组件生命周期相关*********************/
 onLoad(async (option) => {
 	pageParm.examId = option.examId;
+	examRankQuery(false); // 考试未结束也允许查看
+	examSxeQuery(false); // 作弊记录
 	await examQuery(); // 这里保持同步，下面用到
-	await examRankQuery(false); // 考试未结束也允许查看
 	if (exam.markState === 3) {
 		await examStatisQuery();
 	}
@@ -351,6 +381,26 @@ async function examRankQuery(append: boolean) {
 // 打开用户试卷
 async function toPaper(examId: number, userId: number) {
 	uni.navigateTo({ url: `/pages/admin/exam/exam-paper?examId=${examId}&userId=${userId}` });
+}
+
+// 作弊记录列表
+async function examSxeQuery(append: boolean) {
+	examSxeListpage.status = 'loading';
+	examSxeListpage.curPage = append ? examSxeListpage.curPage + 1 : 1;
+
+	let { data } = await reportExamSxeListpage({
+		examId: pageParm.examId,
+		curPage: examSxeListpage.curPage,
+		pageSize: examSxeListpage.pageSize
+	});
+
+	if (append) {
+		data.list.length && examSxeListpage.list.push(...data.list);
+	} else {
+		examSxeListpage.list = data.list;
+	}
+	examSxeListpage.total = data.total;
+	examSxeListpage.status = examSxeListpage.list.length < examSxeListpage.total ? 'more' : 'no-more';
 }
 </script>
 <style lang="scss" scoped>

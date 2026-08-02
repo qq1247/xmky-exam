@@ -74,23 +74,24 @@
                 <div class="list-data__head">考试数据</div>
                 <div class="list-data__main">
                     <el-tabs v-model="curTab" class="tabs">
-                        <el-form :inline="true" size="large" class="query">
-                            <el-form-item label="">
-                                <el-input v-model="examRankForm.userName" placeholder="请输入姓名" />
-                            </el-form-item>
-                            <el-form-item label="">
-                                <el-input v-model="examRankForm.orgName" placeholder="请输入机构名称" />
-                            </el-form-item>
-                            <el-form-item>
-                                <el-button type="primary" class="query__btn" @click="examRankQuery">查询</el-button>
-                                <el-button v-if="exam.markState === 3" type="success"
-                                    class="query__btn query__btn--secondary" @click="examRankExport">
-                                    <span class="iconfont icon-xiazaimoban query__btn-icon"></span>
-                                    <span class="query__btn-txt">排名导出</span>
-                                </el-button>
-                            </el-form-item>
-                        </el-form>
                         <el-tab-pane label="考试排名" name="examRank">
+                            <el-form :inline="true" size="large" class="query">
+                                <el-form-item label="">
+                                    <el-input v-model="examRankForm.userName" placeholder="请输入姓名" />
+                                </el-form-item>
+                                <el-form-item label="">
+                                    <el-input v-model="examRankForm.orgName" placeholder="请输入机构名称" />
+                                </el-form-item>
+                                <el-form-item>
+                                    <el-button type="primary" class="query__btn"
+                                        @click="examRankQuery()">查询</el-button>
+                                    <el-button v-if="exam.markState === 3" type="success"
+                                        class="query__btn query__btn--secondary" @click="examRankExport">
+                                        <span class="iconfont icon-xiazaimoban query__btn-icon"></span>
+                                        <span class="query__btn-txt">排名导出</span>
+                                    </el-button>
+                                </el-form-item>
+                            </el-form>
                             <el-table :data="examRankListpage.list" size="small" row-key="id" height="450px"
                                 :row-class-name="setRowClassName" class="table">
                                 <el-table-column prop="" label="排名" align="center">
@@ -147,6 +148,38 @@
                                 @size-change="examRankQuery" @current-change="examRankQuery" @prev-click="examRankQuery"
                                 @next-click="examRankQuery" />
                         </el-tab-pane>
+                        <el-tab-pane label="作弊记录" name="examSxe">
+                            <el-form :inline="true" size="large" class="query">
+                                <el-form-item label="">
+                                    <el-input v-model="examSxeForm.userName" placeholder="请输入姓名" />
+                                </el-form-item>
+                                <el-form-item>
+                                    <el-button type="primary" class="query__btn"
+                                        @click="examSxeQuery()">查询</el-button>
+                                </el-form-item>
+                            </el-form>
+                            <el-table :data="examSxeListpage.list" size="small" row-key="id" height="450px"
+                                class="table">
+                                <el-table-column prop="userName" label="姓名" align="center" />
+                                <el-table-column prop="loginName" label="登录名" align="center" />
+                                <el-table-column prop="orgName" label="机构" align="center">
+                                    <template #default="scope">
+                                        {{ scope.row.orgName || '-' }}
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="" label="作弊类型" align="center">
+                                    <template #default="scope">{{ dictStore.getValue('EXAM_SXES',
+                                        scope.row.type) }}</template>
+                                </el-table-column>
+                                <el-table-column prop="content" label="作弊内容" align="center" show-overflow-tooltip />
+                                <el-table-column prop="updateTime" label="记录时间" align="center" width="180" />
+                            </el-table>
+                            <el-pagination v-model:current-page="examSxeListpage.curPage"
+                                v-model:page-size="examSxeListpage.pageSize" :total="examSxeListpage.total" background
+                                layout="prev, pager, next" :hide-on-single-page="false" size="large" class="pagination"
+                                @size-change="examSxeQuery" @current-change="examSxeQuery" @prev-click="examSxeQuery"
+                                @next-click="examSxeQuery" />
+                        </el-tab-pane>
                     </el-tabs>
                 </div>
             </div>
@@ -167,7 +200,7 @@ import VChart from 'vue-echarts'
 import { use } from 'echarts/core'
 import { BarChart } from 'echarts/charts';
 import { GridComponent } from 'echarts/components';
-import { reportExamRankListpage, reportExamStatis, reportPaperExportPdf, reportRankExportPdf } from '@/api/report/report'
+import { reportExamRankListpage, reportExamStatis, reportPaperExportPdf, reportRankExportPdf, reportExamSxeListpage } from '@/api/report/report'
 import { diff } from '@/util/timeUtil'
 import type { Listpage } from '@/ts/common/listpage'
 import { ElMessage } from 'element-plus'
@@ -198,6 +231,15 @@ const examRankForm = reactive({// 考试排名查询表单
 const examRankListpage = reactive<Listpage>({// 考试排名分页列表
     curPage: 1,
     pageSize: 100,
+    total: 0,
+    list: [],
+})
+const examSxeForm = reactive({// 作弊记录查询表单
+    userName: '',
+})
+const examSxeListpage = reactive<Listpage>({// 作弊记录分页列表
+    curPage: 1,
+    pageSize: 10,
     total: 0,
     list: [],
 })
@@ -312,8 +354,9 @@ const scoreStatisOpts = ref({// 分数统计数据
 
 /************************组件生命周期相关*********************/
 onMounted(async () => {
+    examRankQuery()// 考试未结束也允许查看
+    examSxeQuery()// 考试作弊列表
     await examQuery() // 这里保持同步，下面用到
-    await examRankQuery()// 考试未结束也允许查看
     if (exam.markState === 3) {
         await examStatisQuery()
     }
@@ -379,6 +422,23 @@ async function examRankQuery() {
 
     examRankListpage.list = data.list
     examRankListpage.total = data.total
+}
+
+// 作弊记录查询
+async function examSxeQuery() {
+    const { data: { code, data } } = await reportExamSxeListpage({
+        examId: route.params.id,
+        userName: examSxeForm.userName,
+        curPage: examSxeListpage.curPage,
+        pageSize: examSxeListpage.pageSize,
+    })
+
+    if (code !== 200) {
+        return
+    }
+
+    examSxeListpage.list = data.list
+    examSxeListpage.total = data.total
 }
 
 // 考试排名导出
@@ -825,6 +885,8 @@ function setRowClassName({ rowIndex }: { rowIndex: number }) {
                     }
 
                     .query {
+                        align-self: flex-end;
+
                         .query__btn {
                             height: 40px;
                             padding: 0px 30px;
