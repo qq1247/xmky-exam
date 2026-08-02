@@ -70,6 +70,14 @@
                     </div>
                 </div>
             </div>
+            <div v-if="exam.markState === 3" class="statis-row">
+                <div class="other-data">
+                    <div class="other-data__head">答题活跃度分析</div>
+                    <div class="other-data__main">
+                        <v-chart :option="answerActivityOpts" style="width: 100%; height: 260px;" />
+                    </div>
+                </div>
+            </div>
             <div class="list-data">
                 <div class="list-data__head">考试数据</div>
                 <div class="list-data__main">
@@ -198,15 +206,16 @@ import { PieChart } from 'echarts/charts'
 import { TitleComponent, TooltipComponent, LegendComponent } from 'echarts/components'
 import VChart from 'vue-echarts'
 import { use } from 'echarts/core'
-import { BarChart } from 'echarts/charts';
-import { GridComponent } from 'echarts/components';
-import { reportExamRankListpage, reportExamStatis, reportPaperExportPdf, reportRankExportPdf, reportExamSxeListpage } from '@/api/report/report'
+import * as echarts from 'echarts'
+import { BarChart, LineChart } from 'echarts/charts';
+import { GridComponent, DataZoomComponent } from 'echarts/components';
+import { reportExamRankListpage, reportExamStatis, reportPaperExportPdf, reportRankExportPdf, reportExamSxeListpage, reportAnswerStatis } from '@/api/report/report'
 import { diff } from '@/util/timeUtil'
 import type { Listpage } from '@/ts/common/listpage'
 import { ElMessage } from 'element-plus'
 
 /************************变量定义相关***********************/
-use([CanvasRenderer, PieChart, TitleComponent, TooltipComponent, LegendComponent, BarChart, GridComponent]);
+use([CanvasRenderer, PieChart, TitleComponent, TooltipComponent, LegendComponent, BarChart, LineChart, GridComponent, DataZoomComponent]);
 const route = useRoute()// 路由
 const dictStore = useDictStore()// 字典缓存
 const curTab = ref('examRank') // 当前标签页（默认考试排名）
@@ -351,6 +360,105 @@ const scoreStatisOpts = ref({// 分数统计数据
     ]
 })
 
+const answerActivityOpts = ref({// 答题活跃度统计（折线图）
+    backgroundColor: 'transparent',
+    tooltip: {
+        trigger: 'axis',
+        axisPointer: {
+            type: 'cross'
+        },
+        formatter: (params: any) => {
+            const time = params[0].axisValue
+            const count = params[0].value
+            return `${time}<br/>答题次数：${count} 次`
+        }
+    },
+    legend: {
+        data: ['答题次数'],
+        top: 0,
+        textStyle: {
+            color: '#333'
+        }
+    },
+    grid: {
+        left: '3%',
+        right: '4%',
+        bottom: '3%',
+        top: '12%',
+        containLabel: true
+    },
+    dataZoom: [
+        {
+            type: 'inside',
+            xAxisIndex: [0],
+            start: 0,
+            end: 100,
+            zoomOnMouseWheel: true,
+            moveOnMouseMove: true
+        }
+    ],
+    xAxis: [
+        {
+            type: 'category',
+            data: [],
+            axisLine: { lineStyle: { color: 'rgba(0, 0, 0, 0.3)' } },
+            axisTick: { lineStyle: { color: 'rgba(0, 0, 0, 0.3)' } },
+            axisLabel: {
+                color: '#333',
+                rotate: 45,
+                interval: 'auto',
+                formatter: (value: string) => {
+                    return value
+                }
+            }
+        }
+    ],
+    yAxis: [
+        {
+            type: 'value',
+            name: '答题次数',
+            min: 0,
+            axisLine: { lineStyle: { color: 'rgba(0, 0, 0, 0.3)' } },
+            axisTick: { lineStyle: { color: 'rgba(0, 0, 0, 0.3)' } },
+            axisLabel: { color: '#333' },
+            splitLine: { lineStyle: { color: 'rgba(0, 0, 0, 0.1)' } }
+        }
+    ],
+    series: [
+        {
+            name: '答题次数',
+            type: 'line',
+            smooth: true,
+            symbol: 'circle',
+            symbolSize: 6,
+            lineStyle: {
+                width: 3,
+                color: '#259FF8'
+            },
+            itemStyle: {
+                color: '#259FF8'
+            },
+            areaStyle: {
+                color: new echarts.graphic.LinearGradient(
+                    0, 0, 0, 1,
+                    [
+                        { offset: 0, color: 'rgba(37, 159, 248, 0.3)' },
+                        { offset: 1, color: 'rgba(37, 159, 248, 0.05)' }
+                    ]
+                )
+            },
+            emphasis: {
+                itemStyle: {
+                    color: '#4d99fc',
+                    borderColor: '#fff',
+                    borderWidth: 2
+                }
+            },
+            data: []
+        }
+    ]
+})
+
 
 /************************组件生命周期相关*********************/
 onMounted(async () => {
@@ -359,6 +467,7 @@ onMounted(async () => {
     await examQuery() // 这里保持同步，下面用到
     if (exam.markState === 3) {
         await examStatisQuery()
+        answerActivityQuery()
     }
 })
 
@@ -439,6 +548,15 @@ async function examSxeQuery() {
 
     examSxeListpage.list = data.list
     examSxeListpage.total = data.total
+}
+
+// 答题活跃度统计
+async function answerActivityQuery() {
+    const { data: { data: activityData } } = await reportAnswerStatis({
+        examId: route.params.id
+    })
+    answerActivityOpts.value.xAxis[0].data = activityData.timeLabels || []
+    answerActivityOpts.value.series[0].data = activityData.answerCounts || []
 }
 
 // 考试排名导出
@@ -768,6 +886,44 @@ function setRowClassName({ rowIndex }: { rowIndex: number }) {
             }
         }
 
+        .statis-row {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+
+            .other-data {
+                flex: 1;
+                padding: 30px;
+                border-radius: 15px;
+                background-color: #FFFFFF;
+
+                .other-data__head {
+                    font-size: 16px;
+                    color: #333333;
+                    line-height: 45px;
+                    position: relative;
+                    padding-left: 15px;
+
+                    &::before {
+                        content: '';
+                        position: absolute;
+                        display: inline-block;
+                        width: 4px;
+                        height: 16px;
+                        background: #1EA1EE;
+                        border-radius: 2px 2px 2px 2px;
+                        left: 0px;
+                        top: 50%;
+                        transform: translateY(-50%);
+                    }
+                }
+
+                .other-data__main {
+                    width: 100%;
+                }
+            }
+        }
+
         .list-data {
             padding: 30px;
             border-radius: 15px 15px 15px 15px;
@@ -885,7 +1041,7 @@ function setRowClassName({ rowIndex }: { rowIndex: number }) {
                     }
 
                     .query {
-                        align-self: flex-end;
+                        align-self: flex-start;
 
                         .query__btn {
                             height: 40px;

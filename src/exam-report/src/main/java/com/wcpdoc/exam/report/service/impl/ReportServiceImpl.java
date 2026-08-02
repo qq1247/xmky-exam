@@ -35,6 +35,7 @@ import com.wcpdoc.exam.core.entity.Exer;
 import com.wcpdoc.exam.core.entity.MyExam;
 import com.wcpdoc.exam.core.entity.MyMark;
 import com.wcpdoc.exam.core.entity.Question;
+import com.wcpdoc.exam.core.dao.MyQuestionDao;
 import com.wcpdoc.exam.core.service.ExamCacheService;
 import com.wcpdoc.exam.core.service.ExamQuestionService;
 import com.wcpdoc.exam.core.service.ExamRuleService;
@@ -66,6 +67,7 @@ public class ReportServiceImpl extends BaseServiceImp<Object> implements ReportS
 	private final MyExamService myExamService;
 	private final QuestionService questionService;
 	private final UserService userService;
+	private final MyQuestionDao myQuestionDao;
 
 	@Override
 	public RBaseDao<Object> getDao() {
@@ -425,6 +427,88 @@ public class ReportServiceImpl extends BaseServiceImp<Object> implements ReportS
 						.orderByAsc("MY_EXAM.NO")//
 						.orderByDesc("MY_EXAM.ANSWER_END_TIME"));
 		return new PageOut(page.getRecords(), page.getTotal());
+	}
+
+	@Override
+	public Map<String, Object> answerStatis(Integer examId) {
+		// 数据校验
+		if (!ValidateUtil.isValid(examId)) {
+			throw new MyException("参数错误：examId");
+		}
+
+		Exam exam = examCacheService.getExam(examId);
+		if (exam.getMarkState() != 3) {
+			throw new MyException("阅卷未结束");
+		}
+
+		// 计算时间粒度
+		long durationMs = exam.getEndTime().getTime() - exam.getStartTime().getTime();
+		int intervalMinutes = calculateIntervalMinutes(durationMs);
+
+		// 获取原始统计数据
+		List<Map<String, Object>> rawStats = myQuestionDao.getAnswerStats(examId, intervalMinutes);
+
+		// 格式化并补全缺失时间点
+		return formatAnswerActivityResult(rawStats, exam.getStartTime(), exam.getEndTime(), intervalMinutes);
+	}
+
+	/**
+	 * 根据考试时长计算时间粒度（分钟）
+	 */
+	private int calculateIntervalMinutes(long durationMs) {
+		long durationMinutes = durationMs / 60000;
+
+		if (durationMinutes <= 120) {
+			return 1;       // 1分钟粒度
+		} else if (durationMinutes <= 1440) {  // 24小时
+			return 5;       // 5分钟粒度
+		} else if (durationMinutes <= 10080) { // 7天
+			return 60;      // 1小时粒度
+		} else {
+			return 1440;    // 1天粒度
+		}
+	}
+
+	/**
+	 * 格式化答题活跃度统计结果（补全缺失时间点）
+	 */
+	private Map<String, Object> formatAnswerActivityResult(
+			List<Map<String, Object>> rawStats,
+			java.util.Date startTime,
+			java.util.Date endTime,
+			int intervalMinutes) {
+
+		Map<String, Object> result = new HashMap<>();
+		List<String> timeLabels = new ArrayList<>();
+		List<Integer> answerCounts = new ArrayList<>();
+
+		// 创建时间偏移 -> 答题数量的映射
+		Map<Integer, Integer> statsMap = new HashMap<>();
+		for (Map<String, Object> stat : rawStats) {
+			int timeOffset = ((Number) stat.get("timeOffset")).intValue();
+			int count = ((Number) stat.get("answerCount")).intValue();
+			statsMap.put(timeOffset, count);
+		}
+
+		// 计算总时长（分钟）
+		long durationMinutes = (endTime.getTime() - startTime.getTime()) / 60000;
+
+		// 补全所有时间点
+		java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("MM-dd HH:mm");
+		for (int offset = 0; offset <= durationMinutes; offset += intervalMinutes) {
+			// 生成时间标签
+			java.util.Date timePoint = new java.util.Date(startTime.getTime() + offset * 60000);
+			String label = sdf.format(timePoint);
+			timeLabels.add(label);
+
+			// 获取对应数量（缺失则补0）
+			answerCounts.add(statsMap.getOrDefault(offset, 0));
+		}
+
+		result.put("timeLabels", timeLabels);
+		result.put("answerCounts", answerCounts);
+
+		return result;
 	}
 
 }

@@ -1,10 +1,12 @@
 package com.wcpdoc.exam.core.dao;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.github.yulichang.query.MPJQueryWrapper;
 import com.wcpdoc.core.dao.RBaseDao;
 import com.wcpdoc.exam.core.entity.MyExamQuestion;
 
@@ -70,5 +72,27 @@ public interface MyQuestionDao extends RBaseDao<MyExamQuestion> {
 				.stream()//
 				.map(MyExamQuestion::getExamId)//
 				.collect(Collectors.toList());
+	}
+
+	/**
+	 * 考试答题活跃度统计（按时间粒度分组）
+	 * 
+	 * v1.0 zhanghc 2026-06-14
+	 * 
+	 * @param examId 考试ID
+	 * @param intervalMinutes 时间粒度（分钟）
+	 * @return 每个时间段的答题数量统计列表
+	 */
+	default List<Map<String, Object>> getAnswerStats(Integer examId, Integer intervalMinutes) {
+		return selectJoinMaps(
+				new MPJQueryWrapper<MyExamQuestion>().setAlias("MY_EXAM_QUESTION")
+						.innerJoin("EXM_EXAM EXAM ON MY_EXAM_QUESTION.EXAM_ID = EXAM.ID")
+						.select(
+								"FLOOR(TIMESTAMPDIFF(MINUTE, EXAM.START_TIME, MY_EXAM_QUESTION.ANSWER_TIME) / " + intervalMinutes + ") * " + intervalMinutes + " AS TIME_OFFSET")
+						.select("COUNT(*) AS ANSWER_COUNT")
+						.eq("MY_EXAM_QUESTION.EXAM_ID", examId)
+						.isNotNull("MY_EXAM_QUESTION.ANSWER_TIME")
+						.groupBy("TIME_OFFSET")
+						.orderByAsc("TIME_OFFSET"));
 	}
 }

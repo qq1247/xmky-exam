@@ -71,4 +71,13 @@ public interface ReportService {
 	 */
 	PageOut examRankListpage(PageIn pageIn);
 	
+	/**
+	 * 答题活跃度统计
+	 * 
+	 * v1.0 zhanghc 2026年6月14日下午3:00:00
+	 * @param examId 考试ID
+	 * @return Map<String, Object> 包含时间标签和答题数量的Map
+	 */
+	Map<String, Object> answerStatis(Integer examId);
+	
 }

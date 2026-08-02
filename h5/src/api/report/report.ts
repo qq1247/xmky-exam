@@ -10,6 +10,9 @@ export function reportExamRankListpage(parm: object) {
 export function reportExamSxeListpage(parm: object) {
     return request.post('/report/exam/sxe-listpage', parm);
 }
+export function reportAnswerStatis(parm: object) {
+    return request.post('/report/answer/statis', parm);
+}
 export function reportExerTrackListpage(parm: object) {
     return request.post('/report/exer/track-listpage', parm);
 }
