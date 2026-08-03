@@ -109,7 +109,6 @@ async function del(row: any) {
             return
         }
 
-        ElMessage.success('删除成功')
         await query()
     } finally {
         delLoading.value = false

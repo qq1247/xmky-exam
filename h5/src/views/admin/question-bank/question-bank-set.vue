@@ -54,7 +54,7 @@
                 <el-form ref="moveFormRef" :model="moveForm" :rules="moveFormRules" inline label-width="100"
                     size="large" class="form">
                     <!-- 100% 超出界面 -->
-                    <el-form-item label="选试题" prop="questionIds" style="width: 100%;">
+                    <el-form-item label="选择试题" prop="questionIds" style="width: 100%;">
                         <xmks-select v-model="moveForm.questionIds" url="question/listpage"
                             :params="{ questionBankId: moveForm.id }" search-parm-name="title" option-label="title"
                             option-value="id" :multiple="true" clearable :page-size="100" search-placeholder="请输入题干进行筛选"
@@ -64,7 +64,7 @@
                             </template>
                         </xmks-select>
                     </el-form-item>
-                    <el-form-item label="移动到" prop="questionBankId" style="width: 100%;">
+                    <el-form-item label="目标题库" prop="questionBankId" style="width: 100%;">
                         <xmks-select v-model="moveForm.questionBankId" url="question-bank/listpage" :params="{}"
                             search-parm-name="name" option-label="name" option-value="id" :multiple="false" clearable
                             :page-size="100" :disabled-values=[form.id] search-placeholder="请输入题库名称进行筛选"
@@ -78,6 +78,30 @@
             </template>
             <template #card-side>
                 <el-button type="primary" class="form__btn" @click="move" style="margin-bottom: 40px;">移动试题</el-button>
+            </template>
+        </xmks-edit-card>
+        <xmks-edit-card v-if="form.id" title="恢复试题" desc="恢复7天内被误删的试题">
+            <template #card-main>
+                <el-form label-width="100" size="large" class="form">
+                    <el-form-item label="选择试题" style="width: 100%;">
+                        <xmks-select v-model="recycleForm.questionIds" url="question/listpage"
+                            :params="{ questionBankId: form.id, state: 0 }" search-parm-name="title"
+                            option-label="title" option-value="id" :multiple="true" clearable :page-size="5"
+                            search-placeholder="请输入题干进行筛选"
+                            placeholder="请选择要恢复的试题">
+                            <template #default="{ option }">
+                                {{ option.id }} - {{ escape2Html(option.title) }}
+                            </template>
+                        </xmks-select>
+                    </el-form-item>
+                </el-form>
+            </template>
+            <template #card-side>
+                <el-button type="primary" class="form__btn"
+                    :disabled="recycleForm.questionIds.length === 0"
+                    @click="restore" style="margin-bottom: 42px;">
+                    恢复试题
+                </el-button>
             </template>
         </xmks-edit-card>
         <xmks-edit-card v-if="form.id" title="清空试题" desc="清空试题">
@@ -103,7 +127,7 @@ import XmksEditCard from '@/components/card/xmks-card-edit.vue'
 import type { QuestionBank } from '@/ts/exam/question-bank'
 import { questionBankAdd, questionBankDel, questionBankEdit, questionBankGet, questionBankClear, questionBankShare, questionBankDocAdd, questionBankDocDel } from '@/api/exam/question-bank'
 import XmksSelect from '@/components/xmks-select.vue'
-import { questionMove } from '@/api/exam/question'
+import { questionMove, questionRestore } from '@/api/exam/question'
 import { useDictStore } from '@/stores/dict'
 import { useUserStore } from '@/stores/user'
 import { fileUpload } from '@/api/sys/file'
@@ -157,6 +181,10 @@ const moveFormRules = reactive<FormRules>({// 表单校验规则
 })
 
 const files = ref<{ id: string | number; name: string }[]>([])
+
+const recycleForm = reactive({ // 回收站
+    questionIds: [] as number[],
+})
 
 /************************组件生命周期相关*********************/
 onMounted(async () => {
@@ -278,6 +306,14 @@ async function clear() {
     }
 
     router.push("/question-bank-list")
+}
+
+// 恢复
+async function restore() {
+    if (recycleForm.questionIds.length === 0) return
+    const { data: { code } } = await questionRestore({ ids: recycleForm.questionIds })
+    if (code !== 200) return
+    recycleForm.questionIds = []
 }
 
 // 上传之前处理

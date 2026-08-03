@@ -300,4 +300,28 @@ public class ApiQuestionController extends BaseController {
 			return PageResult.err();
 		}
 	}
+
+	/**
+	 * 试题恢复
+	 * 
+	 * v1.0 zhanghc 202-08-03 16:53:53
+	 * 
+	 * @param ids
+	 * @return PageResult
+	 */
+	@RequestMapping("/restore")
+	public PageResult restore(Integer[] ids) {
+		try {
+			for (Integer id : ids) {
+				questionService.restore(id);
+			}
+			return PageResult.ok();
+		} catch (MyException e) {
+			log.error("试题恢复错误：{}", e.getMessage());
+			return PageResult.err().msg(e.getMessage());
+		} catch (Exception e) {
+			log.error("试题恢复错误：", e);
+			return PageResult.err();
+		}
+	}
 }

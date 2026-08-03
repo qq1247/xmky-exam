@@ -94,4 +94,12 @@ public interface QuestionService extends BaseService<Question> {
 	 * @param questionBankId void
 	 */
 	void move(Integer id, Integer questionBankId);
+
+	/**
+	 * 试题恢复
+	 * 
+	 * v1.0 zhanghc 202-08-03 16:53:53
+	 * @param id void
+	 */
+	void restore(Integer id);
 }

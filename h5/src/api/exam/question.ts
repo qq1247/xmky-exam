@@ -21,3 +21,6 @@ export function questionCopy(parm: object) {
 export function questionMove(parm: object) {
     return request.post('/question/move', parm);
 }
+export function questionRestore(parm: object) {
+    return request.post('/question/restore', parm);
+}

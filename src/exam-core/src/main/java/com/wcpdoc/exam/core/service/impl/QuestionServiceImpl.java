@@ -363,6 +363,59 @@ public class QuestionServiceImpl extends BaseServiceImp<Question> implements Que
 	}
 
 	@Override
+	@Caching(evict = { //
+			@CacheEvict(value = ExamConstant.QUESTION_CACHE, key = ExamConstant.QUESTION_KEY_PRE + "#id"), //
+			@CacheEvict(value = ExamConstant.QUESTION_CACHE, key = ExamConstant.QUESTION_OPTION_KEY_PRE + "#id"), //
+			@CacheEvict(value = ExamConstant.QUESTION_CACHE, key = ExamConstant.QUESTION_ANSWER_KEY_PRE + "#id"),//
+	})
+	public synchronized void restore(Integer id) {
+		// 数据校验
+		if (!ValidateUtil.isValid(id)) {
+			throw new MyException("参数错误：id");
+		}
+		Question question = examCacheService.getQuestion(id);
+		if (question.getState() != 0) {
+			throw new MyException("试题未删除");
+		}
+		QuestionBank questionBank = questionBankService.getById(question.getQuestionBankId());
+		if (!(CurLoginUserUtil.isSelf(question.getCreateUserId()) || CurLoginUserUtil.isAdmin()
+				|| QuestionBankUtil.hasWrite(questionBank))) {
+			throw new MyException("无操作权限");
+		}
+
+		// 试题恢复
+		question.setState(1);
+		question.setUpdateTime(new Date());
+		question.setUpdateUserId(getCurUser().getId());
+		updateById(question);
+
+		// 题库数量更新
+		questionBank.setQuestionNum(questionBank.getQuestionNum() + 1);
+		if (QuestionUtil.hasObjective(question)) {
+			questionBank.setObjectiveNum(questionBank.getObjectiveNum() + 1);
+		} else if (QuestionUtil.hasSubjective(question)) {
+			questionBank.setSubjectiveNum(questionBank.getSubjectiveNum() + 1);
+		}
+
+		if (QuestionUtil.hasSingleChoice(question)) {
+			questionBank.setSingleNum(questionBank.getSingleNum() + 1);
+		} else if (QuestionUtil.hasMultipleChoice(question)) {
+			questionBank.setMultipleNum(questionBank.getMultipleNum() + 1);
+		} else if (QuestionUtil.hasFillBlank(question) && QuestionUtil.hasObjective(question)) {
+			questionBank.setFillBlankObjNum(questionBank.getFillBlankObjNum() + 1);
+		} else if (QuestionUtil.hasFillBlank(question) && QuestionUtil.hasSubjective(question)) {
+			questionBank.setFillBlankSubNum(questionBank.getFillBlankSubNum() + 1);
+		} else if (QuestionUtil.hasJudge(question)) {
+			questionBank.setJudgeNum(questionBank.getJudgeNum() + 1);
+		} else if (QuestionUtil.hasQA(question) && QuestionUtil.hasObjective(question)) {
+			questionBank.setQaObjNum(questionBank.getQaObjNum() + 1);
+		} else if (QuestionUtil.hasQA(question) && QuestionUtil.hasSubjective(question)) {
+			questionBank.setQaSubNum(questionBank.getQaSubNum() + 1);
+		}
+		questionBankService.updateById(questionBank);
+	}
+
+	@Override
 	public List<Question> getListByDel() {
 		return questionDao.getListByDel();
 	}
