@@ -37,6 +37,8 @@ public class MyComment {
 	private Integer replyUserId;
 	private Integer parentId;
 	private Integer rootId;
+	private Integer createUserId;
+	private Date createTime;
 	private Integer updateUserId;
 	private Date updateTime;
 }

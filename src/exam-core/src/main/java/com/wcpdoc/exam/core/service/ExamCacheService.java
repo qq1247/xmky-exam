@@ -115,8 +115,8 @@ public interface ExamCacheService extends BaseService<Object> {
 	 * v1.0 zhanghc 2025年12月3日上午9:44:19
 	 * 
 	 * @param questionId
-	 * @return List<QuestionComment>
+	 * @return List<MyComment>
 	 */
-	List<MyComment> getQuestionCommentList(Integer questionId);
+	List<MyComment> getMyCommentList(Integer questionId);
 
 }

@@ -21,12 +21,17 @@ public interface MyCommentDao extends RBaseDao<MyComment> {
 	default PageOut getListpage(PageIn pageIn) {
 		Page<Map<String, Object>> page = selectJoinMapsPage(pageIn.toPage(), //
 				new MPJQueryWrapper<MyComment>().setAlias("MY_COMMENT")//
-						.select("MY_COMMENT.ID", "MY_COMMENT.CONTENT", "MY_COMMENT.LIKE_NUM",
-								"MY_COMMENT.LIKE_USER_IDS", // LIKE_USER_IDS用于当前用户已点赞时，选中点赞图标
-								"MY_COMMENT.UPDATE_USER_ID", "MY_COMMENT.UPDATE_TIME")
-						.eq(pageIn.hasParm("questionId"), "EXER_RMK.QUESTION_ID", pageIn.getParm("questionId"))//
-						.eq("EXER_RMK.STATE", 1)// 只看有效数据
-						.orderByDesc("EXER_RMK.LIKE_NUM", "EXER_RMK.UPDATE_TIME"));// 按评论数倒序，在按更新时间倒序
+						.leftJoin("SYS_USER USER ON MY_COMMENT.USER_ID = USER.ID")//
+						.leftJoin("EXM_QUESTION QUESTION ON MY_COMMENT.QUESTION_ID = QUESTION.ID")//
+						.leftJoin("SYS_USER REPLY_USER ON MY_COMMENT.REPLY_USER_ID = REPLY_USER.ID")//
+						.select("MY_COMMENT.ID", "MY_COMMENT.CONTENT", "MY_COMMENT.LIKE_NUM", "MY_COMMENT.PARENT_ID",
+								"MY_COMMENT.CREATE_TIME", "USER.NAME AS USER_NAME",
+								"QUESTION.TITLE AS QUESTION_TITLE", "REPLY_USER.NAME AS REPLY_USER_NAME")//
+						.like(pageIn.hasParm("userName"), "USER.NAME", pageIn.getParm("userName"))//
+						.like(pageIn.hasParm("content"), "MY_COMMENT.CONTENT", pageIn.getParm("content"))//
+						.like(pageIn.hasParm("questionTitle"), "QUESTION.TITLE", pageIn.getParm("questionTitle"))//
+						.eq("MY_COMMENT.STATE", 1)// 只看有效数据
+						.orderByDesc("MY_COMMENT.CREATE_TIME"));//​按创建时间倒序，最新在前
 		return new PageOut(page.getRecords(), page.getTotal());
 	}
 
@@ -36,12 +41,12 @@ public interface MyCommentDao extends RBaseDao<MyComment> {
 	 * v1.0 zhanghc 2025年12月3日上午9:51:46
 	 * 
 	 * @param questionId
-	 * @return List<QuestionComment>
+	 * @return List<MyComment>
 	 */
 	default List<MyComment> getList(Integer questionId) {
 		return selectList(new LambdaQueryWrapper<MyComment>()//
 				.eq(MyComment::getQuestionId, questionId)//
 				.eq(MyComment::getState, 1)//
-				.orderByDesc(MyComment::getUpdateTime));
+				.orderByDesc(MyComment::getCreateTime));
 	}
 }

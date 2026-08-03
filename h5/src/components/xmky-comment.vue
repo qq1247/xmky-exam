@@ -12,7 +12,7 @@
                 </span>
             </div>
             <div class="xmky-comment__opt">
-                <div class="xmky-comment__time">{{ props.updateTime }}</div>
+                <div class="xmky-comment__time">{{ props.createTime }}</div>
                 <div class="xmky-comment__opt-inner">
                     <div @click="emit('like')" class="xmky-comment__like">
                         <span
@@ -30,7 +30,7 @@
                     placeholder="我是这样解题的..." show-word-limit resize="none" :autosize="{ minRows: 3, maxRows: 3 }"
                     class="xmky-comment__textarea" />
                 <div class="xmky-comment__inner">
-                    <el-button type="primary" @click="emit('reply', replyContent); reply = false; replyContent = ''"
+                    <el-button type="primary" @click="handleReply"
                         class="xmky-comment__btn">分享思路</el-button>
                     <!-- <el-checkbox :true-value="true" :false-value="false" class="xmky-comment__checkbox">匿名</el-checkbox> -->
                 </div>
@@ -42,6 +42,7 @@
 <script lang="ts" setup>
 import http from '@/request';
 import { ref } from 'vue';
+import { ElMessage } from 'element-plus';
 
 /************************变量定义相关***********************/
 const emit = defineEmits<{// 定义事件
@@ -54,7 +55,7 @@ const props = defineProps({
     replyUserName: { type: [String, null], required: false, default: '' }, // 回复用户姓名
     replyUserAvatarFileId: { type: [Number, null], required: false, default: null }, // 回复用户头像附件ID
     content: { type: [String], required: false, default: '' }, // 评论
-    updateTime: { type: [String], required: false, default: '' }, // 更新时间
+    createTime: { type: [String], required: false, default: '' }, // 评论时间
     likeNum: { type: [Number, null], required: false, default: 0 }, // 点赞数量
     isLike: { type: [Boolean], required: false, default: false }, // 点赞数量
 })
@@ -62,6 +63,17 @@ const props = defineProps({
 const downloadUrl = `${http.defaults.baseURL}file/download`// 下载地址
 const reply = ref(false)
 const replyContent = ref('')
+
+/** 分享思路按钮点击校验 */
+const handleReply = () => {
+    if (!replyContent.value || replyContent.value.trim() === '') {
+        ElMessage.warning('请输入解题思路')
+        return
+    }
+    emit('reply', replyContent.value)
+    reply.value = false
+    replyContent.value = ''
+}
 </script>
 <style scoped lang="scss">
 .xmky-comment {

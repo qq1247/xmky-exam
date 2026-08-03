@@ -48,29 +48,28 @@ public class ApiMyCommentController extends BaseController {
 	@RequestMapping("/list")
 	public PageResult list(Integer questionId) {
 		try {
-			List<Map<String, Object>> list = examCacheService.getQuestionCommentList(questionId).stream()
-					.map(myComment -> {
-						Map<String, Object> data = new HashMap<>();
-						data.put("id", myComment.getId());
-						data.put("userId", myComment.getUserId());
-						data.put("userName", baseCacheService.getUser(myComment.getUserId()).getName());
-						data.put("userAvatarFileId", baseCacheService.getUser(myComment.getUserId()).getAvatarFileId());
-						data.put("content", myComment.getContent());
-						data.put("updateTime", myComment.getUpdateTime());
-						data.put("likeNum", myComment.getLikeNum());
-						data.put("isLike", myComment.getLikeUserIds().contains(getCurUser().getId()));
-						data.put("rootId", myComment.getRootId());
-						if (ValidateUtil.isValid(myComment.getReplyUserId())) {
-							User replyUser = baseCacheService.getUser(myComment.getReplyUserId());
-							data.put("replyUserId", replyUser.getId());
-							data.put("replyUserName", replyUser.getName());
-							data.put("replyUserAvatarFileId", replyUser.getAvatarFileId());
-						} else {
-							data.put("replyUserId", null);
-							data.put("replyUserName", null);
-						}
-						return data;
-					}).collect(Collectors.toList());
+			List<Map<String, Object>> list = examCacheService.getMyCommentList(questionId).stream().map(myComment -> {
+				Map<String, Object> data = new HashMap<>();
+				data.put("id", myComment.getId());
+				data.put("userId", myComment.getUserId());
+				data.put("userName", baseCacheService.getUser(myComment.getUserId()).getName());
+				data.put("userAvatarFileId", baseCacheService.getUser(myComment.getUserId()).getAvatarFileId());
+				data.put("content", myComment.getContent());
+				data.put("createTime", myComment.getCreateTime());
+				data.put("likeNum", myComment.getLikeNum());
+				data.put("isLike", myComment.getLikeUserIds().contains(getCurUser().getId()));
+				data.put("rootId", myComment.getRootId());
+				if (ValidateUtil.isValid(myComment.getReplyUserId())) {
+					User replyUser = baseCacheService.getUser(myComment.getReplyUserId());
+					data.put("replyUserId", replyUser.getId());
+					data.put("replyUserName", replyUser.getName());
+					data.put("replyUserAvatarFileId", replyUser.getAvatarFileId());
+				} else {
+					data.put("replyUserId", null);
+					data.put("replyUserName", null);
+				}
+				return data;
+			}).collect(Collectors.toList());
 
 			return PageResultEx.ok().data(list);
 		} catch (Exception e) {

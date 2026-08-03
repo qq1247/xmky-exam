@@ -1,6 +1,12 @@
 <template>
     <div class="exer-list">
         <div class="exer-list__head">
+            <div class="opt">
+                <el-button v-if="userStore.isAdmin()" type="primary" class="opt__btn" @click="$router.push('/exer/comment-nav/list')">
+                    <span class="iconfont icon-lianxi-69 opt__btn-icon"></span>
+                    <span class="opt__btn-txt">评论管理</span>
+                </el-button>
+            </div>
             <el-form :model="queryForm" :inline="true" size="large" class="query">
                 <el-form-item label="">
                     <el-input v-model="queryForm.name" placeholder="请输入名称" />
@@ -75,10 +81,12 @@ import type { Listpage } from '@/ts/common/listpage'
 import XmksCardData from '@/components/card/xmks-card-data.vue'
 import XmksCardAdd from '@/components/card/xmks-card-add.vue'
 import { useDictStore } from '@/stores/dict'
+import { useUserStore } from '@/stores/user'
 import { exerListpage } from '@/api/exam/exer'
 
 /************************变量定义相关***********************/
 const dictStore = useDictStore() // 字典缓存
+const userStore = useUserStore() // 用户缓存
 const queryForm = reactive({// 查询表单
     name: '',
 })
@@ -120,7 +128,35 @@ async function query() {
     margin: 20px 0px;
 
     .exer-list__head {
+        display: flex;
+        justify-content: space-between;
+
+        .opt {
+            display: flex;
+
+            .opt__btn {
+                height: 40px;
+                padding: 0px 30px;
+                border-radius: 6px;
+                border: 0px;
+                background-image: linear-gradient(to right, #04C7F2, #259FF8);
+
+                .opt__btn-icon {
+                    color: #FFFFFF;
+                    font-size: 16px;
+                    margin-right: 4px;
+                }
+
+                .opt__btn-txt {
+                    color: #FFFFFF;
+                    font-size: 14px;
+                }
+            }
+        }
+
         .query {
+            align-self: flex-end;
+
             .el-form-item {
                 width: 260px;
 

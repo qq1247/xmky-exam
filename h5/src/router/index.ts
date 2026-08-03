@@ -360,6 +360,18 @@ const router = createRouter({
                     component: () => import('@/views/admin/exer/exer-statis.vue'),
                     meta: { title: '练习统计' },
                 },
+                {
+                    path: 'comment-nav',
+                    component: () => import('@/views/admin/exer/comment/comment-nav.vue'),
+                    meta: { title: '评论' },
+                    children: [
+                        {
+                            path: 'list',
+                            component: () => import('@/views/admin/exer/comment/comment-list.vue'),
+                            meta: { title: '评论管理' },
+                        },
+                    ]
+                },
             ]
         },
         {

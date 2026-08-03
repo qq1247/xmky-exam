@@ -165,7 +165,7 @@
                                 :userName="myComment.userName" :user-avatar-file-id="myComment.userAvatarFileId"
                                 :reply-user-name="myComment.replyUserName"
                                 :reply-user-avatar-file-id="myComment.replyUserAvatarFileId"
-                                :content="myComment.content" :update-time="myComment.updateTime"
+                                :content="myComment.content" :create-time="myComment.createTime"
                                 :like-num="myComment.likeNum" :is-like="myComment.isLike" @like="commentLike(myComment)"
                                 @reply="(content) => commentReply(myComment, content)">
                                 <div v-if="myComment.children" class="user-comment__level2">
@@ -174,7 +174,7 @@
                                         :user-avatar-file-id="subMyComment.userAvatarFileId"
                                         :reply-user-name="subMyComment.replyUserName"
                                         :reply-user-avatar-file-id="subMyComment.replyUserAvatarFileId"
-                                        :content="subMyComment.content" :update-time="subMyComment.updateTime"
+                                        :content="subMyComment.content" :create-time="subMyComment.createTime"
                                         :like-num="subMyComment.likeNum" :is-like="subMyComment.isLike"
                                         @like="commentLike(subMyComment)"
                                         @reply="(content) => commentReply(subMyComment, content)">
@@ -196,7 +196,7 @@ import type { MyExerQuestion } from '@/ts/exam/my-exer-question';
 import { myExerAnswer, myExerQuestionFav, myExerQuestion, myExerTrack, myExerQuestionList, myExerFavQuestionList, myExerWrongQuestionList, myExerWrongQuestionReset, myExerComment } from '@/api/my/my-exer';
 import { useRoute } from 'vue-router';
 import type { ExamQuestion } from '@/ts/exam/exam';
-import type { FormInstance, FormRules } from 'element-plus';
+import { ElMessage, type FormInstance, type FormRules } from 'element-plus';
 import { useIdleTrack } from '@/composables/xmky-idle-track';
 import XmkyComment from '@/components/xmky-comment.vue';
 import { myCommentAdd, myCommentLike, myCommentList, myCommentReply } from '@/api/my/my-comment';
@@ -508,6 +508,11 @@ async function commentQuery() {
 
 // 评论添加
 async function commentAdd() {
+    if (!commentForm.content || commentForm.content.trim() === '') {
+        ElMessage.warning('请输入解题思路')
+        return
+    }
+
     const curQuestionId = _myExerQuestions.value[curQuestionIndex.value]?.questionId as number;
 
     const { data: { code } } = await myCommentAdd({

@@ -45,7 +45,7 @@ public class ExamCacheServiceImpl extends BaseServiceImp<Object> implements Exam
 	private final ExamDao examDao;
 	private final MyExamDao myExamDao;
 	private final MyQuestionDao myQuestionDao;
-	private final MyCommentDao questionCommentDao;
+	private final MyCommentDao myCommentDao;
 
 	@Override
 	public RBaseDao<Object> getDao() {
@@ -159,12 +159,12 @@ public class ExamCacheServiceImpl extends BaseServiceImp<Object> implements Exam
 
 	@Override
 	@Cacheable(value = ExamConstant.MYCOMMENT_CACHE, key = ExamConstant.MYCOMMENT_LIST_KEY_PRE + "#questionId", sync = true)
-	public List<MyComment> getQuestionCommentList(Integer questionId) {
-		List<MyComment> questionCommentList = questionCommentDao.getList(questionId);
+	public List<MyComment> getMyCommentList(Integer questionId) {
+		List<MyComment> myCommentList = myCommentDao.getList(questionId);
 		if (log.isDebugEnabled()) {
-			log.debug("缓存我的评论列表：{}-{}条", questionId, questionCommentList.size());
+			log.debug("缓存我的评论列表：{}-{}条", questionId, myCommentList.size());
 		}
-		return questionCommentList;
+		return myCommentList;
 	}
 
 }

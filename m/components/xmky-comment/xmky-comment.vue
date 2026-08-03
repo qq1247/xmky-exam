@@ -18,7 +18,7 @@
 				<text>{{ props.content }}</text>
 			</view>
 			<view class="xmky-comment__opt">
-				<view class="xmky-comment__time">{{ props.updateTime }}</view>
+				<view class="xmky-comment__time">{{ props.createTime }}</view>
 				<view class="xmky-comment__reply" @click="popup.open()">
 					<!-- <uni-icons custom-prefix="iconfont" type="icon-lianxi-69" color="#303133" size="32rpx"></uni-icons> -->
 					<text class="xmky-comment__reply-txt">回复</text>
@@ -61,7 +61,7 @@ const props = defineProps({
 	replyUserName: { type: [String, null], required: false, default: '' }, // 回复用户姓名
 	replyUserAvatarFileId: { type: [Number, null], required: false, default: null }, // 回复用户头像附件ID
 	content: { type: [String], required: false, default: '' }, // 评论
-	updateTime: { type: [String], required: false, default: '' }, // 更新时间
+	createTime: { type: [String], required: false, default: '' }, // 评论时间
 	likeNum: { type: [Number, null], required: false, default: 0 }, // 点赞数量
 	isLike: { type: [Boolean], required: false, default: false } // 点赞数量
 });

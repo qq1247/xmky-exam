@@ -25,11 +25,11 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class MyCommentServiceImpl extends BaseServiceImp<MyComment> implements MyCommentService {
-	private final MyCommentDao questionCommentDao;
+	private final MyCommentDao myCommentDao;
 
 	@Override
 	public RBaseDao<MyComment> getDao() {
-		return questionCommentDao;
+		return myCommentDao;
 	}
 
 	@Override
@@ -50,6 +50,8 @@ public class MyCommentServiceImpl extends BaseServiceImp<MyComment> implements M
 				.parentId(0)//
 				.rootId(0)//
 				.likeNum(0)//
+				.createUserId(getCurUser().getId())//
+				.createTime(new Date())//
 				.updateUserId(getCurUser().getId())//
 				.updateTime(new Date())//
 				.build()//
@@ -82,6 +84,8 @@ public class MyCommentServiceImpl extends BaseServiceImp<MyComment> implements M
 				.replyUserId(parentMyComment.getUserId())//
 				.parentId(parentId)//
 				.rootId(parentMyComment.getRootId() == 0 ? parentMyComment.getId() : parentMyComment.getRootId())//
+				.createUserId(getCurUser().getId())//
+				.createTime(new Date())//
 				.updateUserId(getCurUser().getId())//
 				.updateTime(new Date())//
 				.build()//
@@ -102,5 +106,33 @@ public class MyCommentServiceImpl extends BaseServiceImp<MyComment> implements M
 		myComment.setLikeUserIds(likeUserIdList);
 		myComment.setLikeNum(likeUserIdList.size());// 点赞影响页面排序，可能漏数据，因为只是评论，不影响整体效果，不在做定时任务延时处理
 		updateById(myComment);
+	}
+
+	@Override
+	@CacheEvict(value = ExamConstant.MYCOMMENT_CACHE, key = ExamConstant.MYCOMMENT_LIST_KEY_PRE + "#questionId")
+	public void del(Integer id, Integer questionId) {
+		// 数据校验
+		MyComment myComment = getById(id);
+		if (myComment == null || myComment.getState() == 0) {
+			throw new MyException("参数错误：id");
+		}
+
+		// 逻辑删除评论
+		myComment.setState(0);
+		myComment.setUpdateUserId(getCurUser().getId());
+		myComment.setUpdateTime(new Date());
+		updateById(myComment);
+
+		// 一级节点：级联逻辑删除所有回复（rootId = 当前评论id）
+		if (myComment.getParentId() == 0) {
+			myCommentDao.getList(questionId).stream()//
+					.filter(c -> c.getRootId().intValue() == myComment.getId().intValue())//
+					.forEach(reply -> {
+						reply.setState(0);
+						reply.setUpdateUserId(getCurUser().getId());
+						reply.setUpdateTime(new Date());
+						updateById(reply);
+					});
+		}
 	}
 }

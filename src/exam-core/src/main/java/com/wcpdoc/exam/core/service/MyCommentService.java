@@ -32,7 +32,7 @@ public interface MyCommentService extends BaseService<MyComment> {
 	void reply(Integer questionId, String content, Integer parentId);
 
 	/**
-	 * 点赞
+	 * 我的评论点赞
 	 * 
 	 * v1.0 zhanghc 2023年4月17日下午7:53:32
 	 * 
@@ -40,5 +40,15 @@ public interface MyCommentService extends BaseService<MyComment> {
 	 * @param questionId 用于清除缓存 void
 	 */
 	void like(Integer id, Integer questionId);
+
+	/**
+	 * 我的评论删除（级联删除回复）
+	 * 
+	 * v1.0 zhanghc 2026年8月3日上午9:00:00
+	 * 
+	 * @param id
+	 * @param questionId 用于清除缓存 void
+	 */
+	void del(Integer id, Integer questionId);
 
 }
