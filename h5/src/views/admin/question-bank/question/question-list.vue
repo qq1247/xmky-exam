@@ -58,6 +58,7 @@
                     :analysis="question.analysis" :userAnswers="[]" :userScore="0"
                     :answerShow="display === 'paper-with-detail'" :userAnswerShow="false"
                     :analysisShow="display === 'paper-with-detail'" :updateUserName="question.updateUserName"
+                    :questionBankName="route.params.questionBankId === '0' ? question.questionBankName : ''"
                     :display="display === 'list' ? 'list' : 'paper'" :editable="false" :btns="[{
                         name: '设置',
                         icon: 'icon-liebiao-01',

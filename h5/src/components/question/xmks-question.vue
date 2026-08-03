@@ -16,6 +16,9 @@
                 <el-tag class="list__tag list__tag--score">
                     {{ score }}分
                 </el-tag>
+                <el-tag v-if="questionBankName" class="list__tag list__tag--bank">
+                    {{ questionBankName }}
+                </el-tag>
                 <el-tag class="list__tag list__tag--username">
                     {{ updateUserName }}
                 </el-tag>
@@ -146,6 +149,7 @@ const props = withDefaults(defineProps<{
     userAnswerShow?: boolean // 用户答案显示
     analysisShow?: boolean // 解析显示
     updateUserName?: string // 修改用户名称
+    questionBankName?: string // 题库名称
     btns?: CardBtn[];// 按钮组
 }>(), {
     editable: false,
@@ -158,6 +162,7 @@ const props = withDefaults(defineProps<{
     answerShow: false,
     analysisShow: false,
     updateUserName: '',
+    questionBankName: '',
 })
 
 const dictStore = useDictStore()// 字典缓存
@@ -304,6 +309,12 @@ watch(() => props.videoId, () => {
                     color: #1AC693;
                     background-color: #E8F9F4;
                     border: 1px solid #AFE7D6;
+                }
+
+                &.list__tag--bank {
+                    color: #7C5CFC;
+                    background-color: #F0ECFF;
+                    border: 1px solid #D4C9FF;
                 }
             }
         }
