@@ -346,22 +346,22 @@ public class ApiReportController extends BaseController {
 	}
 
 	/**
-	 * 答题活跃度统计
+	 * 考试答题活跃度统计
 	 * 
 	 * v1.0 zhanghc 2026年6月14日下午3:00:00
 	 * 
 	 * @param examId
 	 * @return PageResult
 	 */
-	@RequestMapping("/answer/statis")
-	public PageResult answerStatis(Integer examId) {
+	@RequestMapping("/exam/answer-statis")
+	public PageResult examAnswerStatis(Integer examId) {
 		try {
-			return PageResultEx.ok().data(reportService.answerStatis(examId));
+			return PageResultEx.ok().data(reportService.examAnswerStatis(examId));
 		} catch (MyException e) {
-			log.error("答题活跃度统计错误：{}", e.getMessage());
+			log.error("考试答题活跃度统计错误：{}", e.getMessage());
 			return PageResult.err().msg(e.getMessage());
 		} catch (Exception e) {
-			log.error("答题活跃度统计错误：", e);
+			log.error("考试答题活跃度统计错误：", e);
 			return PageResult.err();
 		}
 	}

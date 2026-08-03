@@ -431,7 +431,7 @@ public class ReportServiceImpl extends BaseServiceImp<Object> implements ReportS
 	}
 
 	@Override
-	public Map<String, Object> answerStatis(Integer examId) {
+	public Map<String, Object> examAnswerStatis(Integer examId) {
 		// 数据校验
 		if (!ValidateUtil.isValid(examId)) {
 			throw new MyException("参数错误：examId");
@@ -448,9 +448,10 @@ public class ReportServiceImpl extends BaseServiceImp<Object> implements ReportS
 
 		// 获取原始统计数据
 		List<Map<String, Object>> rawStats = myQuestionDao.getAnswerStats(examId, intervalMinutes);
+		List<MyExam> myExamList = examCacheService.getMyExamList(examId);
 
 		// 格式化并补全缺失时间点
-		return formatAnswerActivityResult(rawStats, exam.getStartTime(), exam.getEndTime(), intervalMinutes);
+		return formatAnswerActivityResult(rawStats, myExamList, exam.getStartTime(), exam.getEndTime(), intervalMinutes);
 	}
 
 	/**
@@ -475,6 +476,7 @@ public class ReportServiceImpl extends BaseServiceImp<Object> implements ReportS
 	 */
 	private Map<String, Object> formatAnswerActivityResult(
 			List<Map<String, Object>> rawStats,
+			List<MyExam> myExamList,
 			java.util.Date startTime,
 			java.util.Date endTime,
 			int intervalMinutes) {
@@ -482,13 +484,34 @@ public class ReportServiceImpl extends BaseServiceImp<Object> implements ReportS
 		Map<String, Object> result = new HashMap<>();
 		List<String> timeLabels = new ArrayList<>();
 		List<Integer> answerCounts = new ArrayList<>();
+		List<Integer> entryCounts = new ArrayList<>();
+		List<Integer> submitCounts = new ArrayList<>();
 
 		// 创建时间偏移 -> 答题数量的映射
-		Map<Integer, Integer> statsMap = new HashMap<>();
+		Map<Integer, Integer> answerMap = new HashMap<>();
 		for (Map<String, Object> stat : rawStats) {
 			int timeOffset = ((Number) stat.get("timeOffset")).intValue();
 			int count = ((Number) stat.get("answerCount")).intValue();
-			statsMap.put(timeOffset, count);
+			answerMap.put(timeOffset, count);
+		}
+
+		// 从缓存的myExamList统计进入人数和交卷人数
+		long startMs = startTime.getTime();
+		Map<Integer, Integer> entryMap = new HashMap<>();
+		Map<Integer, Integer> submitMap = new HashMap<>();
+		for (MyExam myExam : myExamList) {
+			if (myExam.getAnswerStartTime() != null) {
+				int offset = (int) ((myExam.getAnswerStartTime().getTime() - startMs) / 60000 / intervalMinutes * intervalMinutes);
+				if (offset >= 0) {
+					entryMap.merge(offset, 1, Integer::sum);
+				}
+			}
+			if (myExam.getAnswerEndTime() != null) {
+				int offset = (int) ((myExam.getAnswerEndTime().getTime() - startMs) / 60000 / intervalMinutes * intervalMinutes);
+				if (offset >= 0) {
+					submitMap.merge(offset, 1, Integer::sum);
+				}
+			}
 		}
 
 		// 计算总时长（分钟）
@@ -503,11 +526,15 @@ public class ReportServiceImpl extends BaseServiceImp<Object> implements ReportS
 			timeLabels.add(label);
 
 			// 获取对应数量（缺失则补0）
-			answerCounts.add(statsMap.getOrDefault(offset, 0));
+			answerCounts.add(answerMap.getOrDefault(offset, 0));
+			entryCounts.add(entryMap.getOrDefault(offset, 0));
+			submitCounts.add(submitMap.getOrDefault(offset, 0));
 		}
 
 		result.put("timeLabels", timeLabels);
 		result.put("answerCounts", answerCounts);
+		result.put("entryCounts", entryCounts);
+		result.put("submitCounts", submitCounts);
 
 		return result;
 	}

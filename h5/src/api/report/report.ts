@@ -13,8 +13,8 @@ export function reportExamSxeListpage(parm: object) {
 export function reportExamWrongQuestionListpage(parm: object) {
     return request.post('/report/exam/wrong-question-listpage', parm);
 }
-export function reportAnswerStatis(parm: object) {
-    return request.post('/report/answer/statis', parm);
+export function reportExamAnswerStatis(parm: object) {
+    return request.post('/report/exam/answer-statis', parm);
 }
 export function reportExerTrackListpage(parm: object) {
     return request.post('/report/exer/track-listpage', parm);

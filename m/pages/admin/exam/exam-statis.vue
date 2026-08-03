@@ -99,6 +99,17 @@
 							<qiun-data-charts canvas-id="chart-3" type="column" :opts="scoreStatisOpts" :chartData="scoreStatisData" :canvas2d="true" />
 						</view>
 					</view>
+					<view v-if="exam.markState === 3" class="statis">
+						<view class="statis__head">
+							<view class="statis__icon">
+								<uni-icons customPrefix="iconfont" type="icon-icon-pen" color="white" size="26rpx"></uni-icons>
+							</view>
+							<text class="statis__title">答题活跃度分析</text>
+						</view>
+						<view catch:touchmove>
+							<qiun-data-charts canvas-id="chart-4" type="line" :opts="answerActivityOpts" :chartData="answerActivityData" :canvas2d="true" />
+						</view>
+					</view>
 				</template>
 				<template v-if="curTabIndex === 1">
 					<view v-for="(examRank, index) in examRankListpage.list" :key="index" class="list">
@@ -183,7 +194,7 @@ import { Exam } from '@/ts/exam.d';
 import { MyExam } from '@/ts/myExam.d';
 import { Page } from '@/ts/page.d';
 import { examGet } from '@/api/exam';
-import { reportExamRankListpage, reportExamStatis, reportExamSxeListpage, reportExamWrongQuestionListpage } from '@/api/report';
+import { reportExamRankListpage, reportExamStatis, reportExamSxeListpage, reportExamWrongQuestionListpage, reportExamAnswerStatis } from '@/api/report';
 import { loginSysTime } from '@/api/login';
 import dayjs from 'dayjs';
 import { diff } from '@/util/timeUtil';
@@ -316,6 +327,37 @@ let scoreStatisData = reactive({
 	series: []
 });
 
+const answerActivityOpts = reactive({
+	color: ['#4692D8', '#85e3a4', '#DD8CEC'],
+	padding: [15, 10, 0, 15],
+	enableScroll: false,
+	dataLabel: false,
+	legend: {
+		show: true
+	},
+	xAxis: {
+		disableGrid: true,
+		rotateLabel: true,
+		rotateAngle: 45,
+		marginTop: 10
+	},
+	yAxis: {
+		gridType: 'dash',
+		dashLength: 2
+	},
+	extra: {
+		line: {
+			type: 'curve',
+			width: 2
+		}
+	}
+});
+
+let answerActivityData = reactive({
+	categories: [] as string[],
+	series: [] as any[]
+});
+
 /************************组件生命周期相关*********************/
 onLoad(async (option) => {
 	pageParm.examId = option.examId;
@@ -325,6 +367,7 @@ onLoad(async (option) => {
 	if (exam.markState === 3) {
 		examWrongQuestionQuery(false); // 错题分析（考试结束后才查询）
 		await examStatisQuery();
+		answerActivityQuery();
 	}
 });
 
@@ -380,6 +423,22 @@ async function examStatisQuery() {
 	questionStatisData.typeStatis = { series: [{ data: data.questionTypeList }] };
 	scoreStatisData.series = [{ name: '人 / 分数段', data: data.scoreGradeList.map((scoreGrade: any) => scoreGrade.value) }];
 	scoreStatisData.categories = data.scoreGradeList.map((scoreGrade: any) => scoreGrade.name);
+}
+
+// 答题活跃度统计
+async function answerActivityQuery() {
+	const { data } = await reportExamAnswerStatis({
+		examId: pageParm.examId
+	});
+	const rawLabels: string[] = data.timeLabels || [];
+	const maxLabels = 8; // x轴最多显示8个标签
+	const step = Math.max(1, Math.ceil(rawLabels.length / maxLabels));
+	answerActivityData.categories = rawLabels.map((label: string, index: number) => (index % step === 0 ? label : ''));
+	answerActivityData.series = [
+		{ name: '答题次数', data: data.answerCounts || [] },
+		{ name: '进入考试人数', data: data.entryCounts || [] },
+		{ name: '交卷人数', data: data.submitCounts || [] }
+	];
 }
 
 // 练习跟踪列表
