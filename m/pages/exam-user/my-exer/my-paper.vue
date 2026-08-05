@@ -272,7 +272,6 @@ import { MyCommon } from '@/ts/my-comment.d';
 import {
 	myExerQuestion,
 	myExerAnswer,
-	myExerQuestionFav,
 	myExerWrongQuestionReset,
 	myExerFavQuestionList,
 	myExerWrongQuestionList,
@@ -280,6 +279,7 @@ import {
 	myExerQuestionList,
 	myExerComment
 } from '@/api/my-exer';
+import { myFavQuestionFav } from '@/api/my-fav-question';
 import { MyExerQuestion } from '@/ts/my-exer-question.d';
 import { ExamQuestion } from '@/ts/paper.d';
 import { useIdleTrack } from '@/composables/xmky-idle-track';
@@ -575,8 +575,8 @@ async function answerOfObjective(val: string) {
 
 // 收藏试题
 async function questionFav() {
-	const { code } = await myExerQuestionFav({
-		id: pageParm.id,
+	const { code } = await myFavQuestionFav({
+		exerId: pageParm.id,
 		questionId: curExamQuestion.value?.questionId
 	});
 	if (code !== 200) {

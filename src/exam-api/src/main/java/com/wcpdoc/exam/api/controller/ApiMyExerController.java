@@ -2,7 +2,6 @@ package com.wcpdoc.exam.api.controller;
 
 import java.math.BigDecimal;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -524,76 +523,6 @@ public class ApiMyExerController extends BaseController {
 	}
 
 	/**
-	 * 我的练习试题收藏
-	 * 
-	 * v1.0 zhanghc 2025年6月25日下午9:53:21
-	 * 
-	 * @param id
-	 * @param questionId
-	 * @return PageResult
-	 */
-	@RequestMapping("/question-fav")
-	public PageResult fav(Integer id, Integer questionId) {
-		try {
-			// 数据校验
-			if (!ValidateUtil.isValid(id)) {
-				throw new MyException("参数错误：id");
-			}
-			if (!ValidateUtil.isValid(questionId)) {
-				throw new MyException("参数错误：questionId");
-			}
-			MyExerQuestion myExerQuestion = myExerQuestionService.getMyExerQuestion(id, questionId);
-			if (myExerQuestion == null) {
-				throw new MyException("无操作权限");
-			}
-			MyExer myExer = myExerService.getById(id);
-			if (myExer == null) {
-				throw new MyException("参数错误：id");
-			}
-			if (myExer.getUserId().intValue() != getCurUser().getId().intValue()) {
-				throw new MyException("无操作权限");
-			}
-			Exer exer = exerService.getById(myExer.getExerId());
-			if (exer == null) {
-				throw new MyException("参数错误：id");
-			}
-			if (exer.getState() == 0) {
-				throw new MyException("已删除");
-			}
-			if (exer.getState() == 2) {
-				throw new MyException("已暂停");
-			}
-			User curUser = baseCacheService.getUser(getCurUser().getId());
-			if (!(exer.getOrgIds().contains(curUser.getOrgId()) || exer.getUserIds().contains(curUser.getId()))) {
-				throw new MyException("无操作权限");
-			}
-
-			// 收藏
-			MyFavQuestion myFavQuestion = myFavQuestionService.getMyFavQuestion(getCurUser().getId(), questionId);
-			if (myFavQuestion == null) {
-				myFavQuestion = new MyFavQuestion();
-				myFavQuestion.setUserId(getCurUser().getId());
-				myFavQuestion.setQuestionId(questionId);
-				myFavQuestion.setQuestionType(myExerQuestion.getQuestionType());
-				myFavQuestion.setFavTime(new Date());
-				myFavQuestion.setFavSource(exer.getName());
-				myFavQuestion.setUpdateUserId(getCurUser().getId());
-				myFavQuestion.setUpdateTime(new Date());
-				myFavQuestionService.save(myFavQuestion);
-			} else {
-				myFavQuestionService.removeById(myFavQuestion.getId());
-			}
-			return PageResult.ok();
-		} catch (MyException e) {
-			log.error("我的练习试题收藏错误：{}", e.getMessage());
-			return PageResult.err().msg(e.getMessage());
-		} catch (Exception e) {
-			log.error("我的练习试题收藏错误：", e);
-			return PageResult.err();
-		}
-	}
-
-	/**
 	 * 我的练习试题收藏列表
 	 * 
 	 * v1.0 zhanghc 2025年9月29日下午9:48:29
@@ -637,71 +566,6 @@ public class ApiMyExerController extends BaseController {
 			return PageResult.err().msg(e.getMessage());
 		} catch (Exception e) {
 			log.error("我的练习试题收藏列表错误：", e);
-			return PageResult.err();
-		}
-	}
-
-	/**
-	 * 我的练习错题重置
-	 * 
-	 * v1.0 zhanghc 2025年6月25日下午11:26:03
-	 * 
-	 * @param id
-	 * @param questionId
-	 * @return PageResult
-	 */
-	@RequestMapping("/wrong-question-reset")
-	public PageResult wrongQuestionReset(Integer id, Integer questionId) {
-		try {
-			// 数据校验
-			if (!ValidateUtil.isValid(id)) {
-				throw new MyException("参数错误：id");
-			}
-			if (!ValidateUtil.isValid(questionId)) {
-				throw new MyException("参数错误：questionId");
-			}
-			MyExerQuestion myExerQuestion = myExerQuestionService.getMyExerQuestion(id, questionId);
-			if (myExerQuestion == null) {
-				throw new MyException("无操作权限");
-			}
-			MyExer myExer = myExerService.getById(id);
-			if (myExer == null) {
-				throw new MyException("参数错误：id");
-			}
-			if (myExer.getUserId().intValue() != getCurUser().getId().intValue()) {
-				throw new MyException("无操作权限");
-			}
-			Exer exer = exerService.getById(myExer.getExerId());
-			if (exer == null) {
-				throw new MyException("参数错误：id");
-			}
-			if (exer.getState() == 0) {
-				throw new MyException("已删除");
-			}
-			if (exer.getState() == 2) {
-				throw new MyException("已暂停");
-			}
-			User curUser = baseCacheService.getUser(getCurUser().getId());
-			if (!(exer.getOrgIds().contains(curUser.getOrgId()) || exer.getUserIds().contains(curUser.getId()))) {
-				throw new MyException("无操作权限");
-			}
-			MyWrongQuestion myWrongQuestion = myWrongQuestionService.getMyWrongQuestion(getCurUser().getId(),
-					questionId);
-			if (myWrongQuestion == null) {
-				throw new MyException("参数错误：questionId");
-			}
-
-			// 错题重置
-			myWrongQuestion.setState(1);
-			myWrongQuestion.setUpdateUserId(getCurUser().getId());
-			myWrongQuestion.setUpdateTime(new Date());
-			myWrongQuestionService.updateById(myWrongQuestion);
-			return PageResult.ok();
-		} catch (MyException e) {
-			log.error("我的练习错题重置错误：{}", e.getMessage());
-			return PageResult.err().msg(e.getMessage());
-		} catch (Exception e) {
-			log.error("我的练习错题重置错误：", e);
 			return PageResult.err();
 		}
 	}

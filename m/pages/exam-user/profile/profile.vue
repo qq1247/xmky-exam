@@ -38,6 +38,22 @@
 						<uni-list-item
 							:show-extra-icon="true"
 							showArrow
+							:extra-icon="{ customPrefix: 'iconfont', color: '#999', size: '18', type: 'icon-biaoji2' }"
+							title="我的错题"
+							v-if="userStore.isExamUser()"
+							to="/pages/exam-user/profile/wrong-question"
+						/>
+						<uni-list-item
+							:show-extra-icon="true"
+							showArrow
+							:extra-icon="{ customPrefix: 'iconfont', color: '#999', size: '18', type: 'icon-lianxi-66' }"
+							title="我的收藏"
+							v-if="userStore.isExamUser()"
+							to="/pages/exam-user/profile/fav-question"
+						/>
+						<uni-list-item
+							:show-extra-icon="true"
+							showArrow
 							:extra-icon="{ customPrefix: 'iconfont', color: '#999', size: '18', type: 'icon-tongzhi' }"
 							title="通知公告"
 							to="/pages/bulletin/bulletin"

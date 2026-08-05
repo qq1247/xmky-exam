@@ -21,17 +21,14 @@ export function myExerQuestion(parm: object) {
 export function myExerAnswer(parm: object) {
 	return request.post('/my-exer/answer', parm);
 }
-export function myExerQuestionFav(parm: object) {
-	return request.post('/my-exer/question-fav', parm);
-}
 export function myExerFavQuestionList(parm: object) {
-	return request.post('/my-exer/fav-question-list', parm);
+	return request.post('/my-fav-question/question-list', parm);
 }
 export function myExerWrongQuestionReset(parm: object) {
 	return request.post('/my-exer/wrong-question-reset', parm);
 }
 export function myExerWrongQuestionList(parm: object) {
-	return request.post('/my-exer/wrong-question-list', parm);
+	return request.post('/my-wrong-question/question-list', parm);
 }
 export function myExerTrackList(parm: object) {
 	return request.post('/my-exer/track-list', parm);

@@ -18,19 +18,40 @@
         </div>
         <div class="comment-list__main">
             <el-table :data="listpage.list" size="large" row-key="id" height="calc(100vh - 320px)" class="table">
-                <el-table-column prop="questionTitle" label="试题标题" align="center" min-width="200"
-                    show-overflow-tooltip />
-                <el-table-column prop="content" label="评论内容" align="center" min-width="260" show-overflow-tooltip>
+                <el-table-column type="expand">
                     <template #default="scope">
-                        <span v-if="scope.row.replyUserName" class="table__reply">回复
-                            @{{ scope.row.replyUserName }}：</span>
-                        <span>{{ scope.row.content }}</span>
+                        <div class="table__expand">
+                            <div class="table__expand-item">
+                                <span class="table__expand-label">试题题干：</span>
+                                <span>{{ scope.row.questionTitle }}</span>
+                            </div>
+                            <div class="table__expand-item">
+                                <span class="table__expand-label">评论内容：</span>
+                                <span v-if="scope.row.replyUserName" class="table__reply">回复
+                                    @{{ scope.row.replyUserName }}：</span>
+                                <span>{{ scope.row.content }}</span>
+                            </div>
+                        </div>
+                    </template>
+                </el-table-column>
+                <el-table-column prop="questionTitle" label="试题题干" align="center" min-width="260">
+                    <template #default="scope">
+                        <span class="table__ellipsis">{{ scope.row.questionTitle }}</span>
+                    </template>
+                </el-table-column>
+                <el-table-column prop="content" label="评论内容" align="center" min-width="260">
+                    <template #default="scope">
+                        <span class="table__ellipsis">
+                            <span v-if="scope.row.replyUserName" class="table__reply">回复
+                                @{{ scope.row.replyUserName }}：</span>
+                            <span>{{ scope.row.content }}</span>
+                        </span>
                     </template>
                 </el-table-column>
                 <el-table-column prop="userName" label="评论人" align="center" width="" />
                 <el-table-column prop="likeNum" label="点赞数" align="center" width="" />
                 <el-table-column prop="createTime" label="评论时间" align="center" width="180" />
-                <el-table-column prop="" label="操作" align="center" width="120">
+                <el-table-column prop="" label="操作" align="center" width="">
                     <template #default="scope">
                         <el-tooltip effect="dark" :content="delConfirmId === scope.row.id ? '再次点击确认删除' : '删除'">
                             <span class="iconfont icon-shanchu table__btn table__btn--warn"
@@ -157,6 +178,33 @@ async function del(row: any) {
 
             .table__reply {
                 color: #8F939C;
+            }
+
+            .table__ellipsis {
+                display: block;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                word-break: break-all;
+            }
+
+            .table__expand {
+                padding: 16px 20px;
+                line-height: 1.8;
+                word-break: break-all;
+
+                .table__expand-item {
+                    margin-bottom: 10px;
+
+                    &:last-child {
+                        margin-bottom: 0;
+                    }
+                }
+
+                .table__expand-label {
+                    color: #8F939C;
+                    font-weight: bold;
+                }
             }
 
             .table__btn {

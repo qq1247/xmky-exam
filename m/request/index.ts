@@ -19,6 +19,12 @@ instance.interceptors.request.use(
 			config.header['Authorization'] = userStore.accessToken;
 		}
 		config.header['content-type'] = 'application/x-www-form-urlencoded';
+		// 过滤 null/undefined 值，防止被序列化为字符串 'null'/'undefined'
+		if (config.data && typeof config.data === 'object') {
+			config.data = Object.fromEntries(
+				Object.entries(config.data).filter(([, v]) => v !== null && v !== undefined)
+			);
+		}
 		return config;
 	},
 	(error) => {

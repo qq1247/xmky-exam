@@ -31,9 +31,15 @@
 			"path": "pages/exam-user/profile/pwd"
 		}, {
 			"path": "pages/exam-user/profile/custom"
-		},
-
-		{
+		}, {
+			"path": "pages/exam-user/profile/wrong-question"
+		}, {
+			"path": "pages/exam-user/profile/wrong-question-detail"
+		}, {
+			"path": "pages/exam-user/profile/fav-question"
+		}, {
+			"path": "pages/exam-user/profile/fav-question-detail"
+		}, {
 			"path": "pages/admin/question-bank/question-bank"
 		}, {
 			"path": "pages/admin/question-bank/question"
@@ -105,7 +111,7 @@
 		"selectedColor": "#0d9df6",
 		"borderStyle": "black",
 		"backgroundColor": "#F8F8F8",
-		"list": [] // 因为不同角色显示的底部导航栏不一样，所以使用自定义tabbar
+		"list": []
 	}
 	// #endif
 }

@@ -193,7 +193,9 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import XmksQuestion from '@/components/question/xmks-question.vue'
 import type { MyExerQuestion } from '@/ts/exam/my-exer-question';
-import { myExerAnswer, myExerQuestionFav, myExerQuestion, myExerTrack, myExerQuestionList, myExerFavQuestionList, myExerWrongQuestionList, myExerWrongQuestionReset, myExerComment } from '@/api/my/my-exer';
+import { myExerAnswer, myExerQuestion, myExerTrack, myExerQuestionList, myExerFavQuestionList, myExerWrongQuestionList, myExerComment } from '@/api/my/my-exer';
+import { myFavQuestionFav } from '@/api/my/my-fav-question';
+import { myWrongQuestionMastered } from '@/api/my/my-wrong-question';
 import { useRoute } from 'vue-router';
 import type { ExamQuestion } from '@/ts/exam/exam';
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus';
@@ -416,8 +418,8 @@ async function answer() {
 
 // 收藏试题
 async function questionFav() {
-    const { data: { code } } = await myExerQuestionFav({
-        id: route.params.id,
+    const { data: { code } } = await myFavQuestionFav({
+        exerId: route.params.id,
         questionId: curExamQuestion.value?.questionId,
     })
     if (code !== 200) {
@@ -431,10 +433,9 @@ async function questionFav() {
         favQuestionIds.value.push(curExamQuestion.value?.questionId as number)
     }
 }
-// 错题重置
+// 已掌握
 async function wrongQuestionReset() {
-    const { data: { code } } = await myExerWrongQuestionReset({
-        id: route.params.id,
+    const { data: { code } } = await myWrongQuestionMastered({
         questionId: curExamQuestion.value?.questionId,
     })
     if (code !== 200) {
