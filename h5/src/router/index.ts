@@ -21,8 +21,21 @@ const router = createRouter({
                 },
                 {
                     path: 'profile',
-                    component: () => import('@/views/home/home/profile.vue'),
+                    component: () => import('@/views/home/home/profile-nav.vue'),
+                    redirect: '/profile/info',
                     meta: { title: '个人中心' },
+                    children: [
+                        {
+                            path: 'info',
+                            component: () => import('@/views/home/home/profile/profile.vue'),
+                            meta: { title: '个人资料' },
+                        },
+                        {
+                            path: 'wrong-question',
+                            component: () => import('@/views/home/home/profile/profile-wrong-question.vue'),
+                            meta: { title: '错题集' },
+                        },
+                    ]
                 },
                 {
                     path: 'bulletin/:id',

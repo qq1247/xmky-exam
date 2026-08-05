@@ -97,7 +97,7 @@ const curActiveMenu = computed(() => {
 // 下拉菜单命令
 async function dropdownCmd(command: string) {
     if (command === 'profile') {
-        router.push('/profile')
+        router.push('/profile/info')
         return
     }
 

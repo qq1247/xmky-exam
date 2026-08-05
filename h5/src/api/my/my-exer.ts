@@ -27,9 +27,6 @@ export function myExerAnswer(parm: object) {
 export function myExerQuestionFav(parm: object) {
     return request.post('/my-exer/question-fav', parm);
 }
-export function myExerWrongQuestionReset(parm: object) {
-    return request.post('/my-exer/wrong-question-reset', parm);
-}
 export function myExerTrack(parm: object) {
     return request.post('/my-exer/track', parm);
 }

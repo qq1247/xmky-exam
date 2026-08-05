@@ -210,6 +210,7 @@ import { computed, ref, watch } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { Title } from '@/ts/question.d';
 import { toChinaNum } from '@/util/numberUtil';
+import { escape2Html } from '@/util/htmlUtil';
 // #ifdef H5
 import Prism from 'prismjs'; // uniapp对prismjs支持不好，手动导入常见样式
 import 'prismjs/plugins/match-braces/prism-match-braces';
@@ -297,10 +298,10 @@ onLoad(async () => {
 
 /************************计算属性相关*****************************/
 const titles = computed(() => {
-	let titleWithHeight = props.title;
+	let titleWithHeight = escape2Html(props.title);
 	// #ifdef H5
 	titleWithHeight = titleWithHeight.replace(/```([a-z]*)\n([\s\S]*?)\n```/g, (match, lang, code) => {
-		const higCode = Prism.highlight(escape2Html(code.trim()) as string, Prism.languages[lang] || Prism.languages.plaintext, lang);
+		const higCode = Prism.highlight(code.trim() as string, Prism.languages[lang] || Prism.languages.plaintext, lang);
 
 		const lineCount = higCode.split('\n').length;
 		let lineNumbersRows = '<span aria-hidden="true" class="line-numbers-rows">';
@@ -392,35 +393,6 @@ watch(
 );
 
 /************************事件相关*****************************/
-// 特殊字符转义
-function escape2Html(txt: string | string[]) {
-	if (typeof txt === 'string') {
-		return txt
-			.replaceAll('&lt;', '<')
-			.replaceAll('&gt;', '>')
-			.replaceAll('&amp;', '&')
-			.replaceAll('&quot;', '"')
-			.replaceAll('&apos;', "'")
-			.replaceAll('&ldquo;', '“')
-			.replaceAll('&rdquo;', '”');
-	}
-
-	if (Array.isArray(txt)) {
-		return (txt as string[]).map((t: string) => {
-			return t
-				.replaceAll('&lt;', '<')
-				.replaceAll('&gt;', '>')
-				.replaceAll('&amp;', '&')
-				.replaceAll('&quot;', '"')
-				.replaceAll('&apos;', "'")
-				.replaceAll('&ldquo;', '“')
-				.replaceAll('&rdquo;', '”');
-		});
-	}
-
-	return '';
-}
-
 // 预览图片
 function preview(index: number) {
 	let urls = props.imgIds.map((imgId) => `${host.value}/file/download?id=${imgId}`);

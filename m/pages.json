@@ -31,6 +31,10 @@
 			"path": "pages/exam-user/profile/pwd"
 		}, {
 			"path": "pages/exam-user/profile/custom"
+		}, {
+			"path": "pages/exam-user/profile/wrong-question"
+		}, {
+			"path": "pages/exam-user/profile/wrong-question-detail"
 		},
 
 		{

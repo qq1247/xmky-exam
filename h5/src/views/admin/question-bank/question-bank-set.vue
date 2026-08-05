@@ -86,7 +86,7 @@
                     <el-form-item label="选择试题" style="width: 100%;">
                         <xmks-select v-model="recycleForm.questionIds" url="question/listpage"
                             :params="{ questionBankId: form.id, state: 0 }" search-parm-name="title"
-                            option-label="title" option-value="id" :multiple="true" clearable :page-size="5"
+                            option-label="title" option-value="id" :multiple="true" clearable :page-size="100"
                             search-placeholder="请输入题干进行筛选"
                             placeholder="请选择要恢复的试题">
                             <template #default="{ option }">

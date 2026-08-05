@@ -99,7 +99,8 @@ public class AuthConf {
 				.requestMatchers(//
 						"/api/my-exer/**", //
 						"/api/my-comment/**", //
-						"/api/my-course/**"//
+						"/api/my-course/**",//
+						"/api/my-wrong-question/**"//
 				).hasAnyRole("EXAM_USER")//
 				// ========== 管理员 ==========
 				.requestMatchers("/api/**")//

@@ -40,7 +40,7 @@ const props = withDefaults(
 		margin: 20rpx 0rpx;
 		.xmky-card__pre-txt {
 			display: inline-block;
-			width: 55rpx;
+			min-width: 55rpx; // 只用width会被挤
 			height: 42rpx;
 			line-height: 42rpx;
 			border-radius: 10rpx;
