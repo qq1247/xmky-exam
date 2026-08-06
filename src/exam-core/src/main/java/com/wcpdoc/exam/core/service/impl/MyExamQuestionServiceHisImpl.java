@@ -6,7 +6,7 @@ import com.wcpdoc.core.dao.RBaseDao;
 import com.wcpdoc.core.service.impl.BaseServiceImp;
 import com.wcpdoc.exam.core.dao.MyQuestionHisDao;
 import com.wcpdoc.exam.core.entity.MyExamQuestionHis;
-import com.wcpdoc.exam.core.service.MyQuestionHisService;
+import com.wcpdoc.exam.core.service.MyExamQuestionHisService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -17,7 +17,7 @@ import lombok.RequiredArgsConstructor;
  */
 @Service
 @RequiredArgsConstructor
-public class MyQuestionServiceHisImpl extends BaseServiceImp<MyExamQuestionHis> implements MyQuestionHisService {
+public class MyExamQuestionServiceHisImpl extends BaseServiceImp<MyExamQuestionHis> implements MyExamQuestionHisService {
 	private final MyQuestionHisDao myQuestionHisDao;
 
 	@Override

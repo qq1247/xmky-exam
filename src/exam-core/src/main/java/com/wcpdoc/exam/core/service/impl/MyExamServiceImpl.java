@@ -50,8 +50,8 @@ import com.wcpdoc.exam.core.service.ExamRuleService;
 import com.wcpdoc.exam.core.service.MyExamHisService;
 import com.wcpdoc.exam.core.service.MyExamService;
 import com.wcpdoc.exam.core.service.MyPaperService;
-import com.wcpdoc.exam.core.service.MyQuestionHisService;
-import com.wcpdoc.exam.core.service.MyQuestionService;
+import com.wcpdoc.exam.core.service.MyExamQuestionHisService;
+import com.wcpdoc.exam.core.service.MyExamQuestionService;
 import com.wcpdoc.exam.core.service.MySxeService;
 import com.wcpdoc.exam.core.service.QuestionService;
 import com.wcpdoc.exam.core.util.ExamUtil;
@@ -72,7 +72,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class MyExamServiceImpl extends BaseServiceImp<MyExam> implements MyExamService {
 	private final MyExamDao myExamDao;
-	private final MyQuestionService myQuestionService;
+	private final MyExamQuestionService myExamQuestionService;
 	private final MyPaperService myPaperService;
 	private final ExamCacheService examCacheService;
 	private final BaseCacheService baseCacheService;
@@ -81,7 +81,7 @@ public class MyExamServiceImpl extends BaseServiceImp<MyExam> implements MyExamS
 	private final QuestionService questionService;
 	private final MySxeService mySxeService;
 	private final MyExamHisService myExamHisService;
-	private final MyQuestionHisService myQuestionHisService;
+	private final MyExamQuestionHisService myQuestionHisService;
 	private final FileService fileService;
 
 	@Override
@@ -257,7 +257,7 @@ public class MyExamServiceImpl extends BaseServiceImp<MyExam> implements MyExamS
 				myQuestion.setVer(1);
 				myQuestion.setUpdateUserId(getCurUser().getId());
 				myQuestion.setUpdateTime(new Date());
-				myQuestionService.save(myQuestion);
+				myExamQuestionService.save(myQuestion);
 
 				if (ExamUtil.hasQuestionRand(exam)) {// 如果是试题乱序（章节不能乱序；试题不能跨章节乱序）
 					if (ExamUtil.hasQuestion(myQuestion)) {// 1章节；2试题；3试题；4试题；5章节；6试题；7试题；8：试题
@@ -268,7 +268,7 @@ public class MyExamServiceImpl extends BaseServiceImp<MyExam> implements MyExamS
 						Integer maxNo = ExamUtil.hasChapter(myQuestion) ? myQuestion.getNo() - 1 : myQuestion.getNo();// 5章节
 						for (MyExamQuestion shuffleCache : shuffleCacheList) {
 							shuffleCache.setNo(maxNo--);
-							myQuestionService.updateById(myQuestion);// 1章节；4试题；2试题；3试题；
+							myExamQuestionService.updateById(myQuestion);// 1章节；4试题；2试题；3试题；
 						}
 						shuffleCacheList.clear();
 					}
@@ -280,7 +280,7 @@ public class MyExamServiceImpl extends BaseServiceImp<MyExam> implements MyExamS
 					}
 					List<QuestionOption> questionOptionList = questionOptionCache.get(myQuestion.getQuestionId());// A,B,C,D
 					myQuestion.setOptionsNo(shuffleNums(1, questionOptionList.size()));// D,B,A,C
-					myQuestionService.updateById(myQuestion);
+					myExamQuestionService.updateById(myQuestion);
 				}
 			}
 		} else if (exam.getGenType() == 2) {// 如果是随机组卷，按抽题规则生成我的试卷（校验里判断过规则是否满足，不用在判断）
@@ -300,7 +300,7 @@ public class MyExamServiceImpl extends BaseServiceImp<MyExam> implements MyExamS
 					myQuestion.setVer(1);
 					myQuestion.setUpdateTime(new Date());
 					myQuestion.setUpdateUserId(getCurUser().getId());
-					myQuestionService.save(myQuestion);
+					myExamQuestionService.save(myQuestion);
 				} else {// 如果是规则
 					List<Question> questionList = questionService.getList(examRule.getQuestionBankId());
 					Collections.shuffle(questionList);// 从当前规则中随机抽题（乱序模拟随机）
@@ -342,7 +342,7 @@ public class MyExamServiceImpl extends BaseServiceImp<MyExam> implements MyExamS
 						myQuestion.setVer(1);
 						myQuestion.setUpdateTime(new Date());
 						myQuestion.setUpdateUserId(getCurUser().getId());
-						myQuestionService.save(myQuestion);
+						myExamQuestionService.save(myQuestion);
 
 						questionOfUsed.add(question);
 						ruleRemainNum--;
@@ -416,7 +416,7 @@ public class MyExamServiceImpl extends BaseServiceImp<MyExam> implements MyExamS
 
 			myQuestionHis.setId(null);
 			myQuestionHisService.save(myQuestionHis);
-			myQuestionService.removeById(myQuestion.getId());
+			myExamQuestionService.removeById(myQuestion.getId());
 		}
 
 		// 生成新试卷
@@ -447,7 +447,7 @@ public class MyExamServiceImpl extends BaseServiceImp<MyExam> implements MyExamS
 //			myQuestion.setVideoFileIds(null);
 //			myQuestion.setUpdateUserId(getCurUser().getId());
 //			myQuestion.setUpdateTime(new Date());
-//			myQuestionService.updateById(myQuestion);
+//			myExamQuestionService.updateById(myQuestion);
 //		}
 
 		Exam exam = examCacheService.getExam(examId);
@@ -470,7 +470,7 @@ public class MyExamServiceImpl extends BaseServiceImp<MyExam> implements MyExamS
 				myQuestion.setVer(myExam.getVer()); // 版本记录递增
 				myQuestion.setUpdateUserId(getCurUser().getId());
 				myQuestion.setUpdateTime(new Date());
-				myQuestionService.save(myQuestion);
+				myExamQuestionService.save(myQuestion);
 
 				if (ExamUtil.hasQuestionRand(exam)) {// 如果是试题乱序（章节不能乱序；试题不能跨章节乱序）
 					if (ExamUtil.hasQuestion(myQuestion)) {// 1章节；2试题；3试题；4试题；5章节；6试题；7试题；8：试题
@@ -481,7 +481,7 @@ public class MyExamServiceImpl extends BaseServiceImp<MyExam> implements MyExamS
 						Integer maxNo = ExamUtil.hasChapter(myQuestion) ? myQuestion.getNo() - 1 : myQuestion.getNo();// 5章节
 						for (MyExamQuestion shuffleCache : shuffleCacheList) {
 							shuffleCache.setNo(maxNo--);
-							myQuestionService.updateById(myQuestion);// 1章节；4试题；2试题；3试题；
+							myExamQuestionService.updateById(myQuestion);// 1章节；4试题；2试题；3试题；
 						}
 						shuffleCacheList.clear();
 					}
@@ -492,7 +492,7 @@ public class MyExamServiceImpl extends BaseServiceImp<MyExam> implements MyExamS
 						List<QuestionOption> questionOptionList = examCacheService
 								.getQuestionOptionList(myQuestion.getQuestionId());// A,B,C,D
 						myQuestion.setOptionsNo(shuffleNums(1, questionOptionList.size()));// D,B,A,C
-						myQuestionService.updateById(myQuestion);
+						myExamQuestionService.updateById(myQuestion);
 					}
 				}
 			}
@@ -512,7 +512,7 @@ public class MyExamServiceImpl extends BaseServiceImp<MyExam> implements MyExamS
 					myQuestion.setVer(myExam.getVer());
 					myQuestion.setUpdateTime(new Date());
 					myQuestion.setUpdateUserId(getCurUser().getId());
-					myQuestionService.save(myQuestion);
+					myExamQuestionService.save(myQuestion);
 				} else {// 如果是规则
 					List<Question> questionList = questionListCache.get(examRule.getQuestionBankId());
 					Collections.shuffle(questionList);// 从当前规则中随机抽题（乱序模拟随机）
@@ -558,7 +558,7 @@ public class MyExamServiceImpl extends BaseServiceImp<MyExam> implements MyExamS
 						myQuestion.setVer(myExam.getVer());
 						myQuestion.setUpdateTime(new Date());
 						myQuestion.setUpdateUserId(getCurUser().getId());
-						myQuestionService.save(myQuestion);
+						myExamQuestionService.save(myQuestion);
 
 						questionOfUsed.add(question);
 						ruleRemainNum--;
@@ -690,7 +690,7 @@ public class MyExamServiceImpl extends BaseServiceImp<MyExam> implements MyExamS
 		myQuestion.setVideoFileIds(CollectionUtil.toList(videoFileIds));
 		myQuestion.setUpdateTime(new Date());
 		myQuestion.setUpdateUserId(getCurUser().getId());
-		myQuestionService.updateById(myQuestion);
+		myExamQuestionService.updateById(myQuestion);
 	}
 
 	private void answerFileSave(MyExamQuestion myQuestion) {
@@ -717,7 +717,7 @@ public class MyExamServiceImpl extends BaseServiceImp<MyExam> implements MyExamS
 //			throw new MyException("参数错误：answers");
 //		} 
 
-		MyExamQuestion myQuestion = myQuestionService.getMyQuestion(examId, userId, questionId);
+		MyExamQuestion myQuestion = myExamQuestionService.getMyQuestion(examId, userId, questionId);
 		if (myQuestion == null) {
 			throw new MyException("未参与考试");
 		}

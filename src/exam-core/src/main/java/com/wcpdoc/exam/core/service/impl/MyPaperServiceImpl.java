@@ -36,7 +36,7 @@ import com.wcpdoc.exam.core.service.ExamCacheService;
 import com.wcpdoc.exam.core.service.ExamService;
 import com.wcpdoc.exam.core.service.MyExamService;
 import com.wcpdoc.exam.core.service.MyPaperService;
-import com.wcpdoc.exam.core.service.MyQuestionService;
+import com.wcpdoc.exam.core.service.MyExamQuestionService;
 import com.wcpdoc.exam.core.util.ExamUtil;
 import com.wcpdoc.exam.core.util.MyExamUtil;
 import com.wcpdoc.exam.core.util.QuestionUtil;
@@ -53,7 +53,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 @Slf4j
 public class MyPaperServiceImpl extends BaseServiceImp<Object> implements MyPaperService {
-	private final MyQuestionService myQuestionService;
+	private final MyExamQuestionService myExamQuestionService;
 	private final ExamCacheService examCacheService;
 	private final BaseCacheService baseCacheService;
 
@@ -286,7 +286,7 @@ public class MyPaperServiceImpl extends BaseServiceImp<Object> implements MyPape
 
 					myQuestion.setMarkTime(new Date());
 					myQuestion.setMarkUserId(1);
-					myQuestionService.updateById(myQuestion);
+					myExamQuestionService.updateById(myQuestion);
 					return myQuestion;
 				}).collect(Collectors.toList());
 
@@ -362,7 +362,7 @@ public class MyPaperServiceImpl extends BaseServiceImp<Object> implements MyPape
 								myQuestion.setMarkTime(new Date());
 								myQuestion.setMarkUserId(1);
 								myQuestion.setUserScore(BigDecimal.ZERO);
-								myQuestionService.updateById(myQuestion);
+								myExamQuestionService.updateById(myQuestion);
 							});
 
 					myExam.setMarkEndTime(new Date());// 记录阅卷结束时间
@@ -420,7 +420,7 @@ public class MyPaperServiceImpl extends BaseServiceImp<Object> implements MyPape
 								myQuestion.setUserScore(BigDecimal.ZERO);// 标记该题为0分
 								myQuestion.setMarkUserId(1);// 阅卷人admin
 								myQuestion.setMarkTime(new Date());// 阅卷时间为当前时间
-								myQuestionService.updateById(myQuestion);
+								myExamQuestionService.updateById(myQuestion);
 							});
 
 					myExam.setTotalScore(questionList.stream().map(MyExamQuestion::getUserScore).reduce(BigDecimal.ZERO,

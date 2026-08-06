@@ -29,7 +29,7 @@ import com.wcpdoc.exam.core.service.ExamCacheService;
 import com.wcpdoc.exam.core.service.MyExamService;
 import com.wcpdoc.exam.core.service.MyMarkService;
 import com.wcpdoc.exam.core.service.MyPaperService;
-import com.wcpdoc.exam.core.service.MyQuestionService;
+import com.wcpdoc.exam.core.service.MyExamQuestionService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -45,7 +45,7 @@ import lombok.extern.slf4j.Slf4j;
 public class MyMarkServiceImpl extends BaseServiceImp<MyMark> implements MyMarkService {
 	private final MyMarkDao myMarkDao;
 	private final MyExamService myExamService;
-	private final MyQuestionService myQuestionService;
+	private final MyExamQuestionService myExamQuestionService;
 	private final ExamCacheService examCacheService;
 	private final BaseCacheService baseCacheService;
 	private final MyPaperService myPaperService;
@@ -132,7 +132,7 @@ public class MyMarkServiceImpl extends BaseServiceImp<MyMark> implements MyMarkS
 		myQuestion.setMarkTime(new Date());
 		myQuestion.setMarkUserId(getCurUser().getId());
 		myQuestion.setRemark(remark);
-		myQuestionService.updateById(myQuestion);
+		myExamQuestionService.updateById(myQuestion);
 
 		Exam exam = examCacheService.getExam(examId);
 		User markUser = baseCacheService.getUser(getCurUser().getId());
@@ -197,7 +197,7 @@ public class MyMarkServiceImpl extends BaseServiceImp<MyMark> implements MyMarkS
 		if (myExam.getState() == 1) {
 			throw new MyException("用户未参与考试，阅卷无效");
 		}
-		MyExamQuestion myQuestion = myQuestionService.getMyQuestion(examId, userId, questionId);
+		MyExamQuestion myQuestion = myExamQuestionService.getMyQuestion(examId, userId, questionId);
 		if (myQuestion == null) {
 			throw new MyException("未参与考试");
 		}

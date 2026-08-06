@@ -13,7 +13,7 @@ import com.wcpdoc.core.util.ValidateUtil;
 import com.wcpdoc.exam.core.constant.ExamConstant;
 import com.wcpdoc.exam.core.dao.ExamDao;
 import com.wcpdoc.exam.core.dao.MyExamDao;
-import com.wcpdoc.exam.core.dao.MyQuestionDao;
+import com.wcpdoc.exam.core.dao.MyExamQuestionDao;
 import com.wcpdoc.exam.core.dao.QuestionAnswerDao;
 import com.wcpdoc.exam.core.dao.MyCommentDao;
 import com.wcpdoc.exam.core.dao.QuestionDao;
@@ -44,7 +44,7 @@ public class ExamCacheServiceImpl extends BaseServiceImp<Object> implements Exam
 	private final QuestionAnswerDao questionAnswerDao;
 	private final ExamDao examDao;
 	private final MyExamDao myExamDao;
-	private final MyQuestionDao myQuestionDao;
+	private final MyExamQuestionDao myExamQuestionDao;
 	private final MyCommentDao myCommentDao;
 
 	@Override
@@ -148,7 +148,7 @@ public class ExamCacheServiceImpl extends BaseServiceImp<Object> implements Exam
 	@Cacheable(value = ExamConstant.MYQUESTION_CACHE, key = ExamConstant.MYQUESTION_LIST_KEY_PRE
 			+ "#examId + ':' + #userId", sync = true)
 	public List<MyExamQuestion> getMyQuestionList(Integer examId, Integer userId) {
-		List<MyExamQuestion> myQuestionList = myQuestionDao.getList(examId, userId);
+		List<MyExamQuestion> myQuestionList = myExamQuestionDao.getList(examId, userId);
 		if (log.isDebugEnabled()) {
 			log.debug("缓存我的试题列表：{examId: {}, userId: {}, questionId: {}}", examId, userId, myQuestionList.stream()//
 					.map(MyExamQuestion::getQuestionId)//

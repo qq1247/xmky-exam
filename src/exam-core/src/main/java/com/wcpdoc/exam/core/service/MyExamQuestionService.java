@@ -10,7 +10,7 @@ import com.wcpdoc.exam.core.entity.MyExamQuestion;
  * 
  * v1.0 zhanghc 2017-06-19 16:28:29
  */
-public interface MyQuestionService extends BaseService<MyExamQuestion> {
+public interface MyExamQuestionService extends BaseService<MyExamQuestion> {
 	/**
 	 * 获取我的试题
 	 * 

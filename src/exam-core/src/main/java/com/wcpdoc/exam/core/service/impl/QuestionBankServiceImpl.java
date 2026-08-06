@@ -11,9 +11,10 @@ import com.wcpdoc.core.exception.MyException;
 import com.wcpdoc.core.service.impl.BaseServiceImp;
 import com.wcpdoc.core.util.ValidateUtil;
 import com.wcpdoc.exam.core.dao.QuestionBankDao;
+import com.wcpdoc.exam.core.entity.Question;
 import com.wcpdoc.exam.core.entity.QuestionBank;
-import com.wcpdoc.exam.core.service.QuestionBankExService;
 import com.wcpdoc.exam.core.service.QuestionBankService;
+import com.wcpdoc.exam.core.service.QuestionService;
 import com.wcpdoc.exam.core.util.QuestionBankUtil;
 import com.wcpdoc.file.service.FileService;
 import com.wcpdoc.search.service.DocIndexService;
@@ -29,9 +30,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class QuestionBankServiceImpl extends BaseServiceImp<QuestionBank> implements QuestionBankService {
 	private final QuestionBankDao questionBankDao;
-	private final QuestionBankExService questionBankExService;
 	private final FileService fileService;
 	private final DocIndexService searchService;
+	private final QuestionService questionService;
 
 	@Override
 	public RBaseDao<QuestionBank> getDao() {
@@ -49,6 +50,9 @@ public class QuestionBankServiceImpl extends BaseServiceImp<QuestionBank> implem
 		if (entity.getState().intValue() == 0) {
 			throw new MyException("已删除");
 		}
+		if (entity.getQuestionNum() != null && entity.getQuestionNum() != 0) {
+			throw new MyException("题库还有" + entity.getQuestionNum() + "道试题");
+		}
 
 		// 题库删除
 		entity.setObjectiveNum(0);
@@ -65,9 +69,6 @@ public class QuestionBankServiceImpl extends BaseServiceImp<QuestionBank> implem
 		entity.setUpdateTime(new Date());
 		entity.setUpdateUserId(getCurUser().getId());
 		updateById(entity);
-
-		// 题库扩展删除
-		questionBankExService.del(entity);
 	}
 
 	@Override
@@ -82,21 +83,10 @@ public class QuestionBankServiceImpl extends BaseServiceImp<QuestionBank> implem
 			throw new MyException("无操作权限");
 		}
 		// 题库清理
-		QuestionBank questionBank = getById(id);
-		questionBank.setQuestionNum(0);
-		questionBank.setObjectiveNum(0);
-		questionBank.setSubjectiveNum(0);
-		questionBank.setSingleNum(0);
-		questionBank.setMultipleNum(0);
-		questionBank.setFillBlankObjNum(0);
-		questionBank.setFillBlankSubNum(0);
-		questionBank.setJudgeNum(0);
-		questionBank.setQaObjNum(0);
-		questionBank.setQaSubNum(0);
-		updateById(questionBank);
-
-		// 题库扩展清理
-		questionBankExService.clear(id);
+		List<Question> questionList = questionService.getList(id);
+		for (Question question : questionList) {
+			questionService.del(question.getId());
+		}
 	}
 
 	@Override

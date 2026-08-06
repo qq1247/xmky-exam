@@ -64,21 +64,6 @@ public interface QuestionDao extends RBaseDao<Question> {
 	 * @param questionBankId
 	 * @return List<Integer>
 	 */
-	default List<Integer> getIds(Integer questionBankId) {
-		return selectObjs(new LambdaQueryWrapper<Question>()//
-				.select(Question::getId)//
-				.eq(Question::getState, 1)//
-				.eq(Question::getQuestionBankId, questionBankId));
-	}
-
-	/**
-	 * 试题列表
-	 * 
-	 * v1.0 zhanghc 2021年12月28日下午2:56:17
-	 * 
-	 * @param questionBankId
-	 * @return List<Integer>
-	 */
 	default List<Question> getList(Integer questionBankId) {
 		return selectList(new LambdaQueryWrapper<Question>()//
 				.eq(Question::getState, 1)//

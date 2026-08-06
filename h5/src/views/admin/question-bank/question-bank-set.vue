@@ -82,8 +82,8 @@
         </xmks-edit-card>
         <xmks-edit-card v-if="form.id" title="恢复试题" desc="恢复7天内被误删的试题">
             <template #card-main>
-                <el-form label-width="100" size="large" class="form">
-                    <el-form-item label="选择试题" style="width: 100%;">
+                <el-form ref="recycleFormRef" :model="recycleForm" :rules="recycleFormRules" label-width="100" size="large" class="form">
+                    <el-form-item label="选择试题" prop="questionIds" style="width: 100%;">
                         <xmks-select v-model="recycleForm.questionIds" url="question/listpage"
                             :params="{ questionBankId: form.id, state: 0 }" search-parm-name="title"
                             option-label="title" option-value="id" :multiple="true" clearable :page-size="100"
@@ -98,7 +98,6 @@
             </template>
             <template #card-side>
                 <el-button type="primary" class="form__btn"
-                    :disabled="recycleForm.questionIds.length === 0"
                     @click="restore" style="margin-bottom: 42px;">
                     恢复试题
                 </el-button>
@@ -182,8 +181,14 @@ const moveFormRules = reactive<FormRules>({// 表单校验规则
 
 const files = ref<{ id: string | number; name: string }[]>([])
 
+const recycleFormRef = ref<FormInstance>()// 恢复试题表单引用
 const recycleForm = reactive({ // 回收站
     questionIds: [] as number[],
+})
+const recycleFormRules = reactive<FormRules>({// 恢复试题校验规则
+    questionIds: [
+        { required: true, message: '请选择试题', trigger: 'blur' },
+    ],
 })
 
 /************************组件生命周期相关*********************/
@@ -308,12 +313,22 @@ async function clear() {
     router.push("/question-bank-list")
 }
 
-// 恢复
+// 试题恢复
 async function restore() {
-    if (recycleForm.questionIds.length === 0) return
+    // 数据校验
+    try {
+        await recycleFormRef.value?.validate()
+    } catch (e) {
+        return
+    }
+
+    // 试题恢复
     const { data: { code } } = await questionRestore({ ids: recycleForm.questionIds })
-    if (code !== 200) return
-    recycleForm.questionIds = []
+     if (code !== 200) {
+        return
+    }
+
+    router.push("/question-bank-list")
 }
 
 // 上传之前处理

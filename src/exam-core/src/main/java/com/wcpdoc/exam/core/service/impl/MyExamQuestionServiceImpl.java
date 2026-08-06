@@ -8,9 +8,9 @@ import org.springframework.stereotype.Service;
 import com.wcpdoc.core.dao.RBaseDao;
 import com.wcpdoc.core.service.impl.BaseServiceImp;
 import com.wcpdoc.exam.core.constant.ExamConstant;
-import com.wcpdoc.exam.core.dao.MyQuestionDao;
+import com.wcpdoc.exam.core.dao.MyExamQuestionDao;
 import com.wcpdoc.exam.core.entity.MyExamQuestion;
-import com.wcpdoc.exam.core.service.MyQuestionService;
+import com.wcpdoc.exam.core.service.MyExamQuestionService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -21,32 +21,32 @@ import lombok.RequiredArgsConstructor;
  */
 @Service
 @RequiredArgsConstructor
-public class MyQuestionServiceImpl extends BaseServiceImp<MyExamQuestion> implements MyQuestionService {
-	private final MyQuestionDao myQuestionDao;
+public class MyExamQuestionServiceImpl extends BaseServiceImp<MyExamQuestion> implements MyExamQuestionService {
+	private final MyExamQuestionDao myExamQuestionDao;
 
 	@Override
 	public RBaseDao<MyExamQuestion> getDao() {
-		return myQuestionDao;
+		return myExamQuestionDao;
 	}
 
 	@Override
 	public MyExamQuestion getMyQuestion(Integer examId, Integer userId, Integer questionId) {
-		return myQuestionDao.getMyQuestion(examId, userId, questionId);
+		return myExamQuestionDao.getMyQuestion(examId, userId, questionId);
 	}
 
 	@Override
 	public List<MyExamQuestion> getList(Integer examId, Integer userId) {
-		return myQuestionDao.getList(examId, userId);
+		return myExamQuestionDao.getList(examId, userId);
 	}
 
 	@Override
 	@CacheEvict(value = ExamConstant.MYQUESTION_CACHE, allEntries = true)
 	public void clear(Integer examId) {
-		myQuestionDao.clear(examId);
+		myExamQuestionDao.clear(examId);
 	}
 
 	@Override
 	public List<Integer> getExamIdList(Integer questionId) {
-		return myQuestionDao.getExamIdList(questionId);
+		return myExamQuestionDao.getExamIdList(questionId);
 	}
 }

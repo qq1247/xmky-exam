@@ -8,6 +8,6 @@ import com.wcpdoc.exam.core.entity.MyExamQuestionHis;
  * 
  * v1.0 zhanghc 2017-06-19 16:28:29
  */
-public interface MyQuestionHisService extends BaseService<MyExamQuestionHis> {
+public interface MyExamQuestionHisService extends BaseService<MyExamQuestionHis> {
 	
 }

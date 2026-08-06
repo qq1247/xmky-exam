@@ -20,14 +20,15 @@ import com.wcpdoc.core.util.StringUtil;
 import com.wcpdoc.core.util.ValidateUtil;
 import com.wcpdoc.exam.core.constant.ExamConstant;
 import com.wcpdoc.exam.core.dao.QuestionDao;
+import com.wcpdoc.exam.core.entity.Exam;
 import com.wcpdoc.exam.core.entity.Question;
 import com.wcpdoc.exam.core.entity.QuestionAnswer;
 import com.wcpdoc.exam.core.entity.QuestionBank;
 import com.wcpdoc.exam.core.entity.QuestionOption;
 import com.wcpdoc.exam.core.service.ExamCacheService;
+import com.wcpdoc.exam.core.service.MyExamQuestionService;
 import com.wcpdoc.exam.core.service.QuestionAnswerService;
 import com.wcpdoc.exam.core.service.QuestionBankService;
-import com.wcpdoc.exam.core.service.QuestionExService;
 import com.wcpdoc.exam.core.service.QuestionOptionService;
 import com.wcpdoc.exam.core.service.QuestionService;
 import com.wcpdoc.exam.core.util.QuestionBankUtil;
@@ -45,12 +46,12 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class QuestionServiceImpl extends BaseServiceImp<Question> implements QuestionService {
 	private final QuestionDao questionDao;
-	private final QuestionExService questionExService;
 	private final QuestionBankService questionBankService;
 	private final FileService fileService;
 	private final ExamCacheService examCacheService;
 	private final QuestionAnswerService questionAnswerService;
 	private final QuestionOptionService questionOptionService;
+	private final MyExamQuestionService myExamQuestionService;
 
 	@Override
 	public RBaseDao<Question> getDao() {
@@ -119,7 +120,6 @@ public class QuestionServiceImpl extends BaseServiceImp<Question> implements Que
 		// 数据校验
 		QuestionBank questionBank = updateValie0(question);
 		addValid(question, options, answers, scores, questionBank);
-		questionExService.updateValid(question);
 
 		// 试题修改
 		Question entity = examCacheService.getQuestion(question.getId());
@@ -421,11 +421,6 @@ public class QuestionServiceImpl extends BaseServiceImp<Question> implements Que
 	}
 
 	@Override
-	public List<Integer> getIds(Integer questionBankId) {
-		return questionDao.getIds(questionBankId);
-	}
-
-	@Override
 	public List<Question> getList(Integer questionBankId) {
 		return questionDao.getList(questionBankId);
 	}
@@ -717,6 +712,12 @@ public class QuestionServiceImpl extends BaseServiceImp<Question> implements Que
 		}
 		if (entity.getState() == 0) {
 			throw new MyException("已删除");
+		}
+
+		List<Integer> examIdList = myExamQuestionService.getExamIdList(question.getId());
+		if (ValidateUtil.isValid(examIdList)) {
+			Exam exam = examCacheService.getExam(examIdList.get(0));
+			throw new MyException(String.format("试题已被【%s】考试使用", exam.getName()));
 		}
 
 		return questionBankService.getById(entity.getQuestionBankId());

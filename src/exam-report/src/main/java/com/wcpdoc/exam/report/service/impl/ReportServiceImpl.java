@@ -36,7 +36,7 @@ import com.wcpdoc.exam.core.entity.MyExam;
 import com.wcpdoc.exam.core.entity.MyExamQuestion;
 import com.wcpdoc.exam.core.entity.MyMark;
 import com.wcpdoc.exam.core.entity.Question;
-import com.wcpdoc.exam.core.dao.MyQuestionDao;
+import com.wcpdoc.exam.core.dao.MyExamQuestionDao;
 import com.wcpdoc.exam.core.service.ExamCacheService;
 import com.wcpdoc.exam.core.service.ExamQuestionService;
 import com.wcpdoc.exam.core.service.ExamRuleService;
@@ -68,7 +68,7 @@ public class ReportServiceImpl extends BaseServiceImp<Object> implements ReportS
 	private final MyExamService myExamService;
 	private final QuestionService questionService;
 	private final UserService userService;
-	private final MyQuestionDao myQuestionDao;
+	private final MyExamQuestionDao myExamQuestionDao;
 
 	@Override
 	public RBaseDao<Object> getDao() {
@@ -447,7 +447,7 @@ public class ReportServiceImpl extends BaseServiceImp<Object> implements ReportS
 		int intervalMinutes = calculateIntervalMinutes(durationMs);
 
 		// 获取原始统计数据
-		List<Map<String, Object>> rawStats = myQuestionDao.getAnswerStats(examId, intervalMinutes);
+		List<Map<String, Object>> rawStats = myExamQuestionDao.getAnswerStats(examId, intervalMinutes);
 		List<MyExam> myExamList = examCacheService.getMyExamList(examId);
 
 		// 格式化并补全缺失时间点
@@ -541,7 +541,7 @@ public class ReportServiceImpl extends BaseServiceImp<Object> implements ReportS
 
 	@Override
 	public PageOut examWrongQuestionListpage(PageIn pageIn) {
-		Page<Map<String, Object>> page = myQuestionDao.selectJoinMapsPage(pageIn.toPage(), //
+		Page<Map<String, Object>> page = myExamQuestionDao.selectJoinMapsPage(pageIn.toPage(), //
 				new MPJQueryWrapper<MyExamQuestion>().setAlias("MY_EXAM_QUESTION")//
 						.innerJoin("EXM_QUESTION QUESTION ON MY_EXAM_QUESTION.QUESTION_ID = QUESTION.ID")//
 						.select("QUESTION.TITLE AS QUESTION_TITLE", "COUNT(*) AS WRONG_NUM")//

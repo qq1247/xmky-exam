@@ -67,16 +67,6 @@ public interface QuestionService extends BaseService<Question> {
 	List<Question> getListByDel();
 
 	/**
-	 * 获取试题ids
-	 * 
-	 * v1.0 zhanghc 2022年5月23日下午1:39:14
-	 * 
-	 * @param questionBankId
-	 * @return List<Integer>
-	 */
-	List<Integer> getIds(Integer questionBankId);
-
-	/**
 	 * 获取试题列表
 	 * 
 	 * v1.0 zhanghc 2022年5月23日下午1:39:14
