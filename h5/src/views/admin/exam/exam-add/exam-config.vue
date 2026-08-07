@@ -176,7 +176,7 @@ onMounted(async () => {
 
     // 如果是随机组卷，去掉乱序选项（随机组卷本身已乱序，保留切屏/调试/水印等选项）
     if (form.genType === 2) {
-        form.sxes = form.sxes.filter(s => ![1, 2, '1', '2'].includes(s as any))
+        form.sxes = form.sxes.filter(s => ![1, '1'].includes(s as any))
     }
 
     if (form.markType === 2 && form.scoreState === 3) {// 第一次是客观试卷，后添加主观题，如果选的交卷后，改为考试后

@@ -96,7 +96,7 @@ import { escape2Html } from '@/util/htmlUtil'
 /************************变量定义相关***********************/
 const queryForm = reactive({
     questionTitle: '',
-    state: null,
+    state: 2,
 })
 const listpage = reactive<Listpage>({
     curPage: 1,
