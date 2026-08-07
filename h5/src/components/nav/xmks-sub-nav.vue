@@ -195,7 +195,6 @@ async function dropdownCmd(command: string) {
     }
 
     .xmks-sub-nav__main {
-        flex: 1;
         display: flex;
         justify-content: center;
         min-height: 0px;

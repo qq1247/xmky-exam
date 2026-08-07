@@ -1,6 +1,13 @@
 <template>
     <div class="question-bank-list">
         <div class="question-bank-list__head">
+            <div class="opt">
+                <el-button type="success" class="opt__btn opt__btn--secondary"
+                    @click="$router.push(`/question-bank/question-nav/list/0`)">
+                    <span class="iconfont icon-liebiao-03 opt__btn-icon"></span>
+                    <span class="opt__btn-txt">全库查询</span>
+                </el-button>
+            </div>
             <el-form :model="queryForm" :inline="true" size="large" class="query">
                 <el-form-item label="">
                     <el-input v-model="queryForm.name" placeholder="请输入名称" />
@@ -9,12 +16,6 @@
                     <el-button type="primary" class="query__btn" @click="query">查询</el-button>
                 </el-form-item>
             </el-form>
-            <div class="opt">
-                <el-button type="success" class="opt__btn" @click="$router.push(`/question-bank/question-nav/list/0`)">
-                    <span class="iconfont icon-liebiao-03 opt__btn-icon"></span>
-                    <span class="opt__btn-txt">全库查询</span>
-                </el-button>
-            </div>
         </div>
         <div class="question-bank-list__main">
             <el-scrollbar max-height="calc(100vh - 360px)">
@@ -143,6 +144,17 @@ async function query() {
         justify-content: space-between;
 
         .query {
+            align-self: flex-end;
+
+            .el-form-item {
+                width: 260px;
+
+                &:last-child {
+                    width: initial;
+                    margin-right: 0px;
+                }
+            }
+
             .query__btn {
                 height: 40px;
                 padding: 0px 30px;
@@ -155,6 +167,9 @@ async function query() {
         }
 
         .opt {
+            display: flex;
+            align-self: flex-start;
+
             .opt__btn {
                 height: 40px;
                 padding: 0px 20px;
@@ -171,6 +186,19 @@ async function query() {
                 .opt__btn-txt {
                     color: #FFFFFF;
                     font-size: 14px;
+                }
+
+                &.opt__btn--secondary {
+                    border: 1px solid #04C7F2;
+                    background-image: linear-gradient(to right, #FFFFFF, #FFFFFF);
+
+                    .opt__btn-icon {
+                        color: #04C7F2;
+                    }
+
+                    .opt__btn-txt {
+                        color: #04C7F2;
+                    }
                 }
             }
         }

@@ -24,9 +24,7 @@ export function myExerAnswer(parm: object) {
 export function myExerFavQuestionList(parm: object) {
 	return request.post('/my-fav-question/question-list', parm);
 }
-export function myExerWrongQuestionReset(parm: object) {
-	return request.post('/my-exer/wrong-question-reset', parm);
-}
+
 export function myExerWrongQuestionList(parm: object) {
 	return request.post('/my-wrong-question/question-list', parm);
 }

@@ -324,4 +324,26 @@ public class ApiQuestionController extends BaseController {
 			return PageResult.err();
 		}
 	}
+
+	/**
+	 * 试题清空
+	 * 
+	 * v1.0 2026年8月6日
+	 * 
+	 * @param questionBankId 题库ID
+	 * @return PageResult
+	 */
+	@RequestMapping("/clear")
+	public PageResult clear(Integer questionBankId) {
+		try {
+			questionService.clear(questionBankId);
+			return PageResult.ok();
+		} catch (MyException e) {
+			log.error("试题清空错误：{}", e.getMessage());
+			return PageResult.err().msg(e.getMessage());
+		} catch (Exception e) {
+			log.error("试题清空错误：", e);
+			return PageResult.err();
+		}
+	}
 }

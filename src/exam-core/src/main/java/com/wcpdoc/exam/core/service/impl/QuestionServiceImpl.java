@@ -18,6 +18,7 @@ import com.wcpdoc.core.service.impl.BaseServiceImp;
 import com.wcpdoc.core.util.BigDecimalUtil;
 import com.wcpdoc.core.util.StringUtil;
 import com.wcpdoc.core.util.ValidateUtil;
+import com.wcpdoc.core.util.SpringUtil;
 import com.wcpdoc.exam.core.constant.ExamConstant;
 import com.wcpdoc.exam.core.dao.QuestionDao;
 import com.wcpdoc.exam.core.entity.Exam;
@@ -423,6 +424,19 @@ public class QuestionServiceImpl extends BaseServiceImp<Question> implements Que
 	@Override
 	public List<Question> getList(Integer questionBankId) {
 		return questionDao.getList(questionBankId);
+	}
+
+	@Override
+	public synchronized void clear(Integer questionBankId) {
+		// 数据校验
+		if (!ValidateUtil.isValid(questionBankId)) {
+			throw new MyException("参数错误：questionBankId");
+		}
+		// 题库清空
+		List<Question> questionList = getList(questionBankId);
+		for (Question question : questionList) {
+			SpringUtil.getBean(QuestionService.class).del(question.getId());// 通过代理调用，缓存注解才生效
+		}
 	}
 
 	private QuestionBank addValid0(Question question) {

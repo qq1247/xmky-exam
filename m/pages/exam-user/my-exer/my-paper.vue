@@ -272,7 +272,6 @@ import { MyCommon } from '@/ts/my-comment.d';
 import {
 	myExerQuestion,
 	myExerAnswer,
-	myExerWrongQuestionReset,
 	myExerFavQuestionList,
 	myExerWrongQuestionList,
 	myExerTrack,
@@ -280,6 +279,7 @@ import {
 	myExerComment
 } from '@/api/my-exer';
 import { myFavQuestionFav } from '@/api/my-fav-question';
+import { myWrongQuestionMastered } from '@/api/my-wrong-question';
 import { MyExerQuestion } from '@/ts/my-exer-question.d';
 import { ExamQuestion } from '@/ts/paper.d';
 import { useIdleTrack } from '@/composables/xmky-idle-track';
@@ -590,10 +590,9 @@ async function questionFav() {
 		favQuestionIds.value.push(curExamQuestion.value?.questionId as number);
 	}
 }
-// 错题重置
+// 已掌握
 async function wrongQuestionReset() {
-	const { code } = await myExerWrongQuestionReset({
-		id: pageParm.id,
+	const { code } = await myWrongQuestionMastered({
 		questionId: curExamQuestion.value?.questionId
 	});
 	if (code !== 200) {

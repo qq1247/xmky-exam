@@ -124,9 +124,9 @@ import { ElMessage, type FormInstance, type FormRules, type UploadFile, type Upl
 import { useRouter, useRoute } from 'vue-router'
 import XmksEditCard from '@/components/card/xmks-card-edit.vue'
 import type { QuestionBank } from '@/ts/exam/question-bank'
-import { questionBankAdd, questionBankDel, questionBankEdit, questionBankGet, questionBankClear, questionBankShare, questionBankDocAdd, questionBankDocDel } from '@/api/exam/question-bank'
+import { questionBankAdd, questionBankDel, questionBankEdit, questionBankGet, questionBankShare, questionBankDocAdd, questionBankDocDel } from '@/api/exam/question-bank'
 import XmksSelect from '@/components/xmks-select.vue'
-import { questionMove, questionRestore } from '@/api/exam/question'
+import { questionMove, questionRestore, questionClear } from '@/api/exam/question'
 import { useDictStore } from '@/stores/dict'
 import { useUserStore } from '@/stores/user'
 import { fileUpload } from '@/api/sys/file'
@@ -305,7 +305,7 @@ async function clear() {
         return
     }
 
-    const { data: { code } } = await questionBankClear({ id: form.id })
+    const { data: { code } } = await questionClear({ questionBankId: form.id })
     if (code !== 200) {
         return
     }

@@ -1,6 +1,8 @@
 <template>
     <div class="course-list">
         <div class="course-list__head">
+            <div class="opt">
+            </div>
             <el-form :model="queryForm" :inline="true" size="large" class="query">
                 <el-form-item label="">
                     <el-input v-model="queryForm.name" placeholder="请输入名称" />
@@ -122,7 +124,16 @@ async function query() {
     margin: 20px 0px;
 
     .course-list__head {
+        display: flex;
+        justify-content: space-between;
+
+        .opt {
+            display: flex;
+        }
+
         .query {
+            align-self: flex-end;
+
             .el-form-item {
                 width: 260px;
 

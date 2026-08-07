@@ -15,9 +15,6 @@ export function questionBankDel(parm: object) {
 export function questionBankGet(parm: object) {
     return request.post('/question-bank/get', parm);
 }
-export function questionBankClear(parm: object) {
-    return request.post('/question-bank/clear', parm);
-}
 export function questionBankShare(parm: object) {
     return request.post('/question-bank/share', parm);
 }

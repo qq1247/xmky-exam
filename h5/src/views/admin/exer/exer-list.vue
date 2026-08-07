@@ -2,7 +2,8 @@
     <div class="exer-list">
         <div class="exer-list__head">
             <div class="opt">
-                <el-button v-if="userStore.isAdmin()" type="primary" class="opt__btn" @click="$router.push('/exer/comment-nav/list')">
+                <el-button v-if="userStore.isAdmin()" type="primary" class="opt__btn opt__btn--secondary"
+                    @click="$router.push('/exer/comment-nav/list')">
                     <span class="iconfont icon-lianxi-69 opt__btn-icon"></span>
                     <span class="opt__btn-txt">评论管理</span>
                 </el-button>
@@ -136,7 +137,7 @@ async function query() {
 
             .opt__btn {
                 height: 40px;
-                padding: 0px 30px;
+                padding: 0px 20px;
                 border-radius: 6px;
                 border: 0px;
                 background-image: linear-gradient(to right, #04C7F2, #259FF8);
@@ -150,6 +151,19 @@ async function query() {
                 .opt__btn-txt {
                     color: #FFFFFF;
                     font-size: 14px;
+                }
+
+                &.opt__btn--secondary {
+                    border: 1px solid #04C7F2;
+                    background-image: linear-gradient(to right, #FFFFFF, #FFFFFF);
+
+                    .opt__btn-icon {
+                        color: #04C7F2;
+                    }
+
+                    .opt__btn-txt {
+                        color: #04C7F2;
+                    }
                 }
             }
         }

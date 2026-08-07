@@ -11,10 +11,8 @@ import com.wcpdoc.core.exception.MyException;
 import com.wcpdoc.core.service.impl.BaseServiceImp;
 import com.wcpdoc.core.util.ValidateUtil;
 import com.wcpdoc.exam.core.dao.QuestionBankDao;
-import com.wcpdoc.exam.core.entity.Question;
 import com.wcpdoc.exam.core.entity.QuestionBank;
 import com.wcpdoc.exam.core.service.QuestionBankService;
-import com.wcpdoc.exam.core.service.QuestionService;
 import com.wcpdoc.exam.core.util.QuestionBankUtil;
 import com.wcpdoc.file.service.FileService;
 import com.wcpdoc.search.service.DocIndexService;
@@ -32,7 +30,6 @@ public class QuestionBankServiceImpl extends BaseServiceImp<QuestionBank> implem
 	private final QuestionBankDao questionBankDao;
 	private final FileService fileService;
 	private final DocIndexService searchService;
-	private final QuestionService questionService;
 
 	@Override
 	public RBaseDao<QuestionBank> getDao() {
@@ -69,24 +66,6 @@ public class QuestionBankServiceImpl extends BaseServiceImp<QuestionBank> implem
 		entity.setUpdateTime(new Date());
 		entity.setUpdateUserId(getCurUser().getId());
 		updateById(entity);
-	}
-
-	@Override
-	public void clear(Integer id) {
-		// 数据校验
-		if (!ValidateUtil.isValid(id)) {
-			throw new MyException("参数错误：id");
-		}
-		QuestionBank entity = getById(id);
-		if (!(CurLoginUserUtil.isSelf(entity.getCreateUserId()) || CurLoginUserUtil.isAdmin()
-				|| QuestionBankUtil.hasWrite(entity))) {
-			throw new MyException("无操作权限");
-		}
-		// 题库清理
-		List<Question> questionList = questionService.getList(id);
-		for (Question question : questionList) {
-			questionService.del(question.getId());
-		}
 	}
 
 	@Override

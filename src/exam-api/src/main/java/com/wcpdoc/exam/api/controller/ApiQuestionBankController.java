@@ -245,28 +245,6 @@ public class ApiQuestionBankController extends BaseController {
 	}
 
 	/**
-	 * 题库清空
-	 * 
-	 * v1.0 zhanghc 2022年9月15日上午9:28:44
-	 * 
-	 * @param id
-	 * @return PageResult
-	 */
-	@RequestMapping("/clear")
-	public PageResult clear(Integer id) {
-		try {
-			questionBankService.clear(id);
-			return PageResult.ok();
-		} catch (MyException e) {
-			log.error("题库清空错误：{}", e.getMessage());
-			return PageResult.err().msg(e.getMessage());
-		} catch (Exception e) {
-			log.error("题库清空错误：", e);
-			return PageResult.err();
-		}
-	}
-
-	/**
 	 * 题库资料添加
 	 * 
 	 * v1.0 zhanghc 2026年1月9日上午10:23:24

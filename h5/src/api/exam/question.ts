@@ -24,3 +24,6 @@ export function questionMove(parm: object) {
 export function questionRestore(parm: object) {
     return request.post('/question/restore', parm);
 }
+export function questionClear(parm: object) {
+    return request.post('/question/clear', parm);
+}

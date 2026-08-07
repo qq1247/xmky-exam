@@ -19,6 +19,10 @@ onMounted(async () => {
         navList.value.push(
             { 'title': '设置', 'url': `/exer/add` }
         );
+    } if (route.path.indexOf('/exer/comment-nav/list') !== -1) {
+        navList.value.push(
+            
+        );
     } else {
         navList.value.push(
             { 'title': '设置', 'url': `/exer/set/${route.params.id}` },

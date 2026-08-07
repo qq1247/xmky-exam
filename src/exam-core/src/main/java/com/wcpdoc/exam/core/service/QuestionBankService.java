@@ -22,16 +22,6 @@ public interface QuestionBankService extends BaseService<QuestionBank> {
 	void del(Integer id);
 
 	/**
-	 * 题库清空
-	 * 
-	 * v1.0 zhanghc 2022年9月15日上午9:28:44
-	 * 
-	 * @param id
-	 * @return PageResult
-	 */
-	void clear(Integer id);
-
-	/**
 	 * 题库资料添加
 	 * 
 	 * v1.0 zhanghc 2026年1月9日上午10:23:24
