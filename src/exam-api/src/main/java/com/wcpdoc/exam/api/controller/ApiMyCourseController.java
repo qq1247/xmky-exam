@@ -125,7 +125,7 @@ public class ApiMyCourseController extends BaseController {
 				mcm.put("videoFileId", myCourseMaterial.getVideoFileId());
 				mcm.put("videoTime", myCourseMaterial.getVideoTime());
 				mcm.put("no", myCourseMaterial.getNo());
-				mcm.put("watchTime", myCourseMaterial.getWatchTime());
+//				mcm.put("watchTime", myCourseMaterial.getWatchTime());
 				mcm.put("state", myCourseMaterial.getState());
 				mcm.put("questions", new ArrayList<>());
 
@@ -202,7 +202,6 @@ public class ApiMyCourseController extends BaseController {
 			questionPart.setVideoFileId(question.getVideoFileId());
 			questionPart.setMarkOptions(question.getMarkOptions());
 			questionPart.setScore(question.getScore());
-			questionPart.setUserScore(null);
 			if (QuestionUtil.hasSingleChoice(question) || QuestionUtil.hasMultipleChoice(question)) {// 组装试题选项
 				List<QuestionOption> questionOptionList = examCacheService.getQuestionOptionList(question.getId());
 				for (QuestionOption questionOption : questionOptionList) {

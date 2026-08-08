@@ -251,7 +251,9 @@ public class ApiMyMarkController extends BaseController {
 					.count();
 
 			return PageResultEx.ok()//
-					.addAttr("paperNum", paperNum).addAttr("markNum", markNum).addAttr("myClaimNum", myClaimNum)
+					.addAttr("paperNum", paperNum)//
+					.addAttr("markNum", markNum)//
+					.addAttr("myClaimNum", myClaimNum)//
 					.addAttr("myMarkNum", myMarkNum);
 		} catch (Exception e) {
 			log.error("我的阅卷领取信息错误：", e);

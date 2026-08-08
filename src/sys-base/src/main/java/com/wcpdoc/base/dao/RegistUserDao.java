@@ -25,10 +25,10 @@ public interface RegistUserDao extends RBaseDao<RegistUser> {
 								"ORG.NAME AS ORG_NAME", "REGIST_USER.REGIST_TIME", "REGIST_USER.STATE",
 								"REGIST_USER.REMARK", "REGIST_USER.UPDATE_TIME")//
 						.leftJoin("SYS_ORG ORG ON REGIST_USER.ORG_ID = ORG.ID")
-						.eq(pageIn.hasParm("state"), "REGIST_USER.STATE", pageIn.getParm("state"))//
 						.and(pageIn.hasParm("name"),
 								i -> i.like("REGIST_USER.NAME", pageIn.getParm("name")).or()
-										.like("REGIST_USER.LOGIN_NAME", pageIn.getParm("name")))//
+								.like("REGIST_USER.LOGIN_NAME", pageIn.getParm("name")))//
+						.eq(pageIn.hasParm("state"), "REGIST_USER.STATE", pageIn.getParm("state"))//
 						.orderByDesc("REGIST_USER.ID"));
 		return new PageOut(page.getRecords(), page.getTotal());
 	}

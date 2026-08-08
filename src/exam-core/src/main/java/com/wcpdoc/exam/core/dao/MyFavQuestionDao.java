@@ -30,8 +30,7 @@ public interface MyFavQuestionDao extends RBaseDao<MyFavQuestion> {
 								"MY_FAV_QUESTION.FAV_SOURCE AS FAV_SOURCE")//
 						.leftJoin("EXM_QUESTION QUESTION ON MY_FAV_QUESTION.QUESTION_ID = QUESTION.ID")//
 						.eq(pageIn.hasParm("curUserId"), "MY_FAV_QUESTION.USER_ID", pageIn.getParm("curUserId"))//
-						.like(pageIn.hasParm("questionTitle"), "QUESTION.TITLE",
-								pageIn.getParm("questionTitle"))//
+						.like(pageIn.hasParm("questionTitle"), "QUESTION.TITLE", pageIn.getParm("questionTitle"))//
 						.orderByDesc("MY_FAV_QUESTION.FAV_TIME"));//
 		return new PageOut(page.getRecords(), page.getTotal());
 	}

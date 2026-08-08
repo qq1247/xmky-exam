@@ -642,7 +642,6 @@ public class ApiExamController extends BaseController {
 					.addAttr("id", exam == null ? null : exam.getId())//
 					.addAttr("name", exam == null ? null : exam.getName())//
 					.addAttr("loginType", exam == null ? null : exam.getLoginType())//
-					.addAttr("loginType", exam == null ? null : exam.getLoginType())//
 					.addAttr("startTime", exam == null ? null : exam.getStartTime())//
 					.addAttr("endTime", exam == null ? null : exam.getEndTime())//
 			;

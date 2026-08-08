@@ -128,86 +128,86 @@ public class ApiReportController extends BaseController {
 		cfg.setWrapUncheckedExceptions(true);
 	}
 
-	/**
-	 * 用户首页
-	 * 
-	 * v1.0 chenyun 2021年12月10日上午10:14:34
-	 * 
-	 * @return PageResult
-	 */
-	@RequestMapping("/user/home")
-	public PageResult userHome() {
-		try {
-			return PageResultEx.ok().data(reportService.userHome());
-		} catch (MyException e) {
-			log.error("用户首页错误：{}", e.getMessage());
-			return PageResult.err().msg(e.getMessage());
-		} catch (Exception e) {
-			log.error("用户首页错误：", e);
-			return PageResult.err();
-		}
-	}
-
-	/**
-	 * 管理员首页
-	 * 
-	 * v1.0 chenyun 2021年12月10日上午10:14:34
-	 * 
-	 * @return PageResult
-	 */
-	@RequestMapping("/admin/home")
-	public PageResult adminHome() {
-		try {
-			return PageResultEx.ok().data(reportService.adminHome());
-		} catch (MyException e) {
-			log.error("管理员首页错误：{}", e.getMessage());
-			return PageResult.err().msg(e.getMessage());
-		} catch (Exception e) {
-			log.error("管理员首页错误：", e);
-			return PageResult.err();
-		}
-	}
-
-	/**
-	 * 子管理员首页
-	 * 
-	 * v1.0 chenyun 2021年12月10日上午10:14:34
-	 * 
-	 * @return PageResult
-	 */
-	@RequestMapping("/subAdmin/home")
-	public PageResult subAdminHome() {
-		try {
-			return PageResultEx.ok().data(reportService.subAdminHome());
-		} catch (MyException e) {
-			log.error("子管理员首页错误：{}", e.getMessage());
-			return PageResult.err().msg(e.getMessage());
-		} catch (Exception e) {
-			log.error("子管理员首页错误：", e);
-			return PageResult.err();
-		}
-	}
-
-	/**
-	 * 阅卷用户首页
-	 * 
-	 * v1.0 chenyun 2021年12月10日上午10:14:34
-	 * 
-	 * @return PageResult
-	 */
-	@RequestMapping("/markUser/home")
-	public PageResult markUserHome() {
-		try {
-			return PageResultEx.ok().data(reportService.markUserHome());
-		} catch (MyException e) {
-			log.error("阅卷用户首页错误：{}", e.getMessage());
-			return PageResult.err().msg(e.getMessage());
-		} catch (Exception e) {
-			log.error("阅卷用户首页错误：", e);
-			return PageResult.err();
-		}
-	}
-
+//	/**
+//	 * 用户首页
+//	 * 
+//	 * v1.0 chenyun 2021年12月10日上午10:14:34
+//	 * 
+//	 * @return PageResult
+//	 */
+//	@RequestMapping("/user/home")
+//	public PageResult userHome() {
+//		try {
+//			return PageResultEx.ok().data(reportService.userHome());
+//		} catch (MyException e) {
+//			log.error("用户首页错误：{}", e.getMessage());
+//			return PageResult.err().msg(e.getMessage());
+//		} catch (Exception e) {
+//			log.error("用户首页错误：", e);
+//			return PageResult.err();
+//		}
+//	}
+//
+//	/**
+//	 * 管理员首页
+//	 * 
+//	 * v1.0 chenyun 2021年12月10日上午10:14:34
+//	 * 
+//	 * @return PageResult
+//	 */
+//	@RequestMapping("/admin/home")
+//	public PageResult adminHome() {
+//		try {
+//			return PageResultEx.ok().data(reportService.adminHome());
+//		} catch (MyException e) {
+//			log.error("管理员首页错误：{}", e.getMessage());
+//			return PageResult.err().msg(e.getMessage());
+//		} catch (Exception e) {
+//			log.error("管理员首页错误：", e);
+//			return PageResult.err();
+//		}
+//	}
+//
+//	/**
+//	 * 子管理员首页
+//	 * 
+//	 * v1.0 chenyun 2021年12月10日上午10:14:34
+//	 * 
+//	 * @return PageResult
+//	 */
+//	@RequestMapping("/subAdmin/home")
+//	public PageResult subAdminHome() {
+//		try {
+//			return PageResultEx.ok().data(reportService.subAdminHome());
+//		} catch (MyException e) {
+//			log.error("子管理员首页错误：{}", e.getMessage());
+//			return PageResult.err().msg(e.getMessage());
+//		} catch (Exception e) {
+//			log.error("子管理员首页错误：", e);
+//			return PageResult.err();
+//		}
+//	}
+//
+//	/**
+//	 * 阅卷用户首页
+//	 * 
+//	 * v1.0 chenyun 2021年12月10日上午10:14:34
+//	 * 
+//	 * @return PageResult
+//	 */
+//	@RequestMapping("/markUser/home")
+//	public PageResult markUserHome() {
+//		try {
+//			return PageResultEx.ok().data(reportService.markUserHome());
+//		} catch (MyException e) {
+//			log.error("阅卷用户首页错误：{}", e.getMessage());
+//			return PageResult.err().msg(e.getMessage());
+//		} catch (Exception e) {
+//			log.error("阅卷用户首页错误：", e);
+//			return PageResult.err();
+//		}
+//	}
+//
 //    /**
 //     * 服务器参数 // 第三方dll有bug
 //     * 

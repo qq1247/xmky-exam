@@ -155,7 +155,8 @@ public class ApiOrgController extends BaseController {
 			Org org = baseCacheService.getOrg(id);
 			return PageResultEx.ok()//
 					.addAttr("id", org.getId())//
-					.addAttr("name", org.getName()).addAttr("parentId", org.getParentId())//
+					.addAttr("name", org.getName())//
+					.addAttr("parentId", org.getParentId())//
 					.addAttr("parentName",
 							(org.getParentId() == null || org.getParentId() == 0) ? null
 									: baseCacheService.getOrg(org.getParentId()).getName())//

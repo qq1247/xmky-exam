@@ -41,7 +41,7 @@ public interface UserDao extends RBaseDao<User> {
 								i -> i.in("USER.ID", pageIn.getParm("_ids", List.class)).or().in("USER.ORG_ID",
 										pageIn.getParm("_orgIds", List.class)))
 
-						.eq(pageIn.hasParm("parentId"), "USER.PARENT_ID", pageIn.getParm("parentId"))//
+						.eq(pageIn.hasParm("parentId"), "USER.PARENT_ID", pageIn.getParm("parentId"))// 子管理员查询自己的阅卷用户有效
 						.ne("USER.STATE", 0)//
 						.orderByDesc("USER.ID"));// bug：导入用户时，按时间倒序，分页错误
 		return new PageOut(page.getRecords(), page.getTotal());

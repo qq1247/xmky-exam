@@ -50,27 +50,27 @@ public class ApiParmController extends BaseController {
 		}
 	}
 
-	/**
-	 * 邮件修改
-	 * 
-	 * v1.0 wjj 2021年11月8日下午1:25:33
-	 * 
-	 * @param parm
-	 * @return PageResult
-	 */
-	@RequestMapping("/email")
-	public PageResult email(String host, String userName, String pwd, String protocol, String encode) {
-		try {
-			parmService.email(host, userName, pwd, protocol, encode);
-			return PageResult.ok();
-		} catch (MyException e) {
-			log.error("添加邮件错误：{}", e.getMessage());
-			return PageResult.err().msg(e.getMessage());
-		} catch (Exception e) {
-			log.error("添加邮件错误：", e);
-			return PageResult.err();
-		}
-	}
+//	/**
+//	 * 邮件修改
+//	 * 
+//	 * v1.0 wjj 2021年11月8日下午1:25:33
+//	 * 
+//	 * @param parm
+//	 * @return PageResult
+//	 */
+//	@RequestMapping("/email")
+//	public PageResult email(String host, String userName, String pwd, String protocol, String encode) {
+//		try {
+//			parmService.email(host, userName, pwd, protocol, encode);
+//			return PageResult.ok();
+//		} catch (MyException e) {
+//			log.error("添加邮件错误：{}", e.getMessage());
+//			return PageResult.err().msg(e.getMessage());
+//		} catch (Exception e) {
+//			log.error("添加邮件错误：", e);
+//			return PageResult.err();
+//		}
+//	}
 
 	/**
 	 * 上传目录修改
@@ -247,7 +247,6 @@ public class ApiParmController extends BaseController {
 					.addAttr("pwdType", parm.getPwdType())//
 					.addAttr("pwdValue", parm.getPwdValue())//
 					.addAttr("customTitle", parm.getCustomTitle())//
-					.addAttr("customContent", parm.getCustomContent())//
 					.addAttr("customContent", parm.getCustomContent())//
 					.addAttr("icp", parm.getIcp())//
 					.addAttr("mHost", parm.getMHost())//

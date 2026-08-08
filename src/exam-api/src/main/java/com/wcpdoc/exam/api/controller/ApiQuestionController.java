@@ -304,7 +304,7 @@ public class ApiQuestionController extends BaseController {
 	/**
 	 * 试题恢复
 	 * 
-	 * v1.0 zhanghc 202-08-03 16:53:53
+	 * v1.0 zhanghc 2026-08-03 16:53:53
 	 * 
 	 * @param ids
 	 * @return PageResult

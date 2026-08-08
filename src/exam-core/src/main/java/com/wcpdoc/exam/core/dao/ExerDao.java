@@ -24,8 +24,8 @@ public interface ExerDao extends RBaseDao<Exer> {
 								"EXER.STATE", "EXER.COMMENT_STATE", "EXER.UPDATE_TIME",
 								"CREATE_USER.NAME AS CREATE_USER_NAME")
 						.leftJoin("SYS_USER CREATE_USER ON EXER.CREATE_USER_ID = CREATE_USER.ID")//
-						.like(pageIn.hasParm("name"), "EXER.NAME", pageIn.getParm("name"))//
 						.eq(pageIn.hasParm("id"), "EXER.ID", pageIn.getParm("id")) // 练习用户试题数量饼图使用
+						.like(pageIn.hasParm("name"), "EXER.NAME", pageIn.getParm("name"))//
 						.eq(pageIn.hasParm("subAdminUserId"), "EXER.CREATE_USER_ID", pageIn.getParm("subAdminUserId"))// 子管理员登录，各看各的创建的
 						.and(pageIn.hasParm("examUserId") && pageIn.hasParm("examOrgId"),
 								c -> c.like("EXER.USER_IDS", String.format(",%s,", pageIn.getParm("examUserId"))).or()

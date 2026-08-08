@@ -157,6 +157,40 @@ public class ApiCronController extends BaseController {
 	}
 
 	/**
+	 * 定时任务获取
+	 * 
+	 * v1.0 zhanghc 2021年5月27日下午4:27:54
+	 * 
+	 * @param id
+	 * @return PageResult
+	 */
+	@RequestMapping("/get")
+	public PageResult get(Integer id) {
+		try {
+			Cron cron = cronService.getById(id);
+			List<Date> timeList = QuartzUtil.getRecentTriggerTime(cron.getCron(), 3);
+			String[] triggerTimes = new String[3];
+			for (int i = 0; i < timeList.size(); i++) {
+				triggerTimes[i] = DateUtil.formatDateTime(timeList.get(i));
+			}
+
+			return PageResultEx.ok()//
+					.addAttr("id", cron.getId())//
+					.addAttr("name", cron.getName())//
+					.addAttr("jobClass", cron.getJobClass())//
+					.addAttr("cron", cron.getCron())//
+					.addAttr("triggerTimes", triggerTimes)//
+					.addAttr("state", cron.getState());
+		} catch (MyException e) {
+			log.error("定时任务获取错误：{}", e.getMessage());
+			return PageResult.err().msg(e.getMessage());
+		} catch (Exception e) {
+			log.error("定时任务获取错误：", e);
+			return PageResult.err();
+		}
+	}
+
+	/**
 	 * 任务启动
 	 * 
 	 * v1.0 zhanghc 2019年9月12日下午5:30:34
@@ -218,40 +252,6 @@ public class ApiCronController extends BaseController {
 			return PageResult.err().msg(e.getMessage());
 		} catch (Exception e) {
 			log.error("执行一次错误：", e);
-			return PageResult.err();
-		}
-	}
-
-	/**
-	 * 定时任务获取
-	 * 
-	 * v1.0 zhanghc 2021年5月27日下午4:27:54
-	 * 
-	 * @param id
-	 * @return PageResult
-	 */
-	@RequestMapping("/get")
-	public PageResult get(Integer id) {
-		try {
-			Cron cron = cronService.getById(id);
-			List<Date> timeList = QuartzUtil.getRecentTriggerTime(cron.getCron(), 3);
-			String[] triggerTimes = new String[3];
-			for (int i = 0; i < timeList.size(); i++) {
-				triggerTimes[i] = DateUtil.formatDateTime(timeList.get(i));
-			}
-
-			return PageResultEx.ok()//
-					.addAttr("id", cron.getId())//
-					.addAttr("name", cron.getName())//
-					.addAttr("jobClass", cron.getJobClass())//
-					.addAttr("cron", cron.getCron())//
-					.addAttr("triggerTimes", triggerTimes)//
-					.addAttr("state", cron.getState());
-		} catch (MyException e) {
-			log.error("定时任务获取错误：{}", e.getMessage());
-			return PageResult.err().msg(e.getMessage());
-		} catch (Exception e) {
-			log.error("定时任务获取错误：", e);
 			return PageResult.err();
 		}
 	}
